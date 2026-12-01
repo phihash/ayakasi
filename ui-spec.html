@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>画面別UI仕様 | 妖怪図鑑</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #faf9f5;
+        --ink: #262922;
+        --muted: #5c6259;
+        --line: #c9cec2;
+        --accent: #235848;
+        --wash: #e9eee6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #191d19;
+          --ink: #e8ebe1;
+          --muted: #b0b8ae;
+          --line: #414a42;
+          --accent: #aed8bd;
+          --wash: #2a352d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 62rem;
+        margin: auto;
+        padding: 2.5rem clamp(1rem, 5vw, 3.5rem) 4rem;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          1rem/1.75 "Hiragino Sans",
+          "Yu Gothic",
+          sans-serif;
+      }
+      header {
+        border-top: 3px solid var(--accent);
+        padding-top: 1.25rem;
+      }
+      header p,
+      .sources {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+      h1,
+      h2 {
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+        line-height: 1.35;
+      }
+      h1 {
+        margin: 0.3rem 0 1rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+      }
+      h2 {
+        margin: 0 0 0.4rem;
+        font-size: 1.6rem;
+      }
+      .settings-screenshot {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .settings-layout {
+        display: grid;
+        grid-template-columns: minmax(14rem, 21rem) minmax(0, 1fr);
+        gap: 1.5rem 2.5rem;
+        align-items: start;
+        margin: 1rem 0 2rem;
+      }
+      .settings-elements h3 {
+        margin: 1.1rem 0 0.2rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--line);
+        font-size: 1rem;
+      }
+      .settings-elements h3:first-child {
+        margin-top: 0;
+      }
+      .settings-elements ul {
+        margin: 0.25rem 0;
+        padding-left: 1.3rem;
+      }
+      .settings-elements p,
+      .settings-elements li {
+        color: var(--ink);
+        font-size: 0.9375rem;
+      }
+      .settings-icons {
+        display: flex;
+        gap: 0.5rem;
+        margin-block: 0.5rem;
+      }
+      .settings-icons img {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 20%;
+      }
+      .settings-row-sample {
+        display: block;
+        width: min(100%, 22rem);
+        height: auto;
+        aspect-ratio: 402 / 48;
+        object-fit: cover;
+        margin: 0.45rem 0;
+      }
+      .picker-sample {
+        object-position: center 88%;
+      }
+      .toggle-sample {
+        object-position: center 81.3%;
+      }
+      @media (max-width: 44rem) {
+        .settings-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .settings-screenshot {
+          max-width: 21rem;
+        }
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.22em;
+      }
+      a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+      nav,
+      .sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
+      }
+      nav {
+        margin-top: 1.25rem;
+        border-block: 1px solid var(--line);
+      }
+      nav a {
+        padding: 0.65rem 0;
+        font-weight: 600;
+      }
+      section {
+        margin-top: 2.75rem;
+        scroll-margin-top: 1rem;
+      }
+      .sources {
+        margin-bottom: 1rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.75rem 0.4rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        text-align: left;
+      }
+      thead {
+        background: var(--wash);
+      }
+      th {
+        font-size: 0.875rem;
+      }
+      th:first-child {
+        width: 5.5rem;
+      }
+      td:last-child,
+      th:last-child {
+        width: 4.5rem;
+        white-space: nowrap;
+        font-size: 0.875rem;
+      }
+      td:last-child {
+        color: var(--muted);
+      }
+      td strong {
+        color: var(--accent);
+      }
+      code {
+        overflow-wrap: anywhere;
+        font-size: 0.9em;
+      }
+      @media (max-width: 36rem) {
+        body {
+          padding-top: 1.25rem;
+        }
+        th:first-child {
+          width: 3.6rem;
+        }
+        th,
+        td {
+          padding: 0.65rem 0.2rem;
+        }
+        td:last-child,
+        th:last-child {
+          width: 3.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="settings-tab">設定タブ</h1>
+      <div class="settings-layout">
+        <img
+          class="settings-screenshot"
+          src="screenshots/settings-tab.png"
+          width="1206"
+          height="2622"
+          alt="設定タブの全体。ライトモード・未ログイン時の表示"
+        />
+        <div class="settings-elements">
+          <h2>要素</h2>
+          <h3>アイコン</h3>
+          <div class="settings-icons">
+            <img
+              src="ayakasi/Assets.xcassets/settingIcon.imageset/youkai_icon%201.png"
+              alt="小僧"
+            />
+            <img
+              src="ayakasi/Assets.xcassets/kappaicon1.imageset/kappaicon1.png"
+              alt="河童"
+            />
+            <img
+              src="ayakasi/Assets.xcassets/rokuroicon.imageset/rokuroicon.png"
+              alt="ろくろ首"
+            />
+          </div>
+          <p>
+            画面上部には選択中のアプリアイコンを80 × 80 pt、角丸16
+            ptで表示する。リンク行の右端には <code>chevron.right</code> を置く。
+          </p>
+
+          <h3>文字</h3>
+          <ul>
+            <li>ナビゲーションタイトル「設定」は上部中央に表示する。</li>
+            <li>
+              アプリ名「妖怪図鑑」は
+              <code>.title3</code> のセミボールド。バージョンは
+              <code>.caption</code> の補助色。
+            </li>
+            <li>
+              「ブックマーク一覧」「書体」などの行ラベルは
+              <code>.subheadline</code>。
+            </li>
+          </ul>
+
+          <h3>ピッカー</h3>
+          <img
+            class="settings-row-sample picker-sample"
+            src="screenshots/settings-tab.png"
+            alt="書体の選択欄"
+          />
+          <p>
+            「書体」の右端に現在の選択を表示する。選択肢は「標準(ゴシック)」「明朝」「丸ゴシック」。初期値は標準。
+          </p>
+
+          <h3>トグル</h3>
+          <img
+            class="settings-row-sample toggle-sample"
+            src="screenshots/settings-tab.png"
+            alt="ダークモードがオフの状態"
+          />
+          <p>
+            「ダークモード」は初期値がオフ。オンにするとアプリ全体がダーク表示になり、次回起動時も選択を保持する。
+          </p>
+
+          <h3>リンク</h3>
+          <ul>
+            <li>
+              「ブックマーク一覧」「みなさんの声」「アプリアイコン」はアプリ内の画面を開く。デバッグ版には「画像の計測(DEBUG)」も表示する。
+            </li>
+            <li>
+              「匿名で問い合わせ」「プライバシーポリシー」「利用規約」はWebページを開く。
+            </li>
+            <li>
+              アカウントの項目は、未ログイン時に「新規登録」「ログイン」、ログイン中に「パスワード変更」を表示する。
+            </li>
+          </ul>
+
+          <h3>ボタン</h3>
+          <p>
+            「アプリを共有する」はシステムの共有シートを開く。「キャッシュを削除する」、ログイン中の「ログアウト」「アカウント削除」は確認アラートを開く。
+          </p>
+
+          <h3>区切り線</h3>
+          <p>
+            ブックマーク、問い合わせ・規約、アカウントの各グループの末尾に細い横線を引き、上下に12
+            ptずつ余白を置く。
+          </p>
+
+          <h3>バッジ</h3>
+          <p>
+            新着があるときだけ「みなさんの声」の横に「NEW」を表示する。赤い背景に白い
+            <code>.caption2</code> の太字。
+          </p>
+
+          <h3>アラート・入力欄</h3>
+          <p>
+            ログアウト・削除の実行前に、キャンセルと実行の選択肢を出す。アカウント削除ではパスワードを伏せ字で入力する。削除に失敗した場合もアラートで理由を知らせる。
+          </p>
+
+          <h3>タブバー</h3>
+          <p>
+            画面下部の5つのタブはアプリ共通。「設定」を開いている間は、歯車とラベルが
+            <code>appSecondary</code> の色になる。
+          </p>
+        </div>
+        <h2>アクション</h2>
+        <h3>アイコン変更時のフィードバック</h3>
+      </div>
+
+      <p>妖怪図鑑 iOS</p>
+      <h1>画面別UI仕様</h1>
+      <p>
+        「決定」は採用した仕様、「要確認」は現行の実装を見て判断する項目です。
+      </p>
+      <nav aria-label="画面一覧">
+        <a href="#settings-tab">設定タブ</a>
+        <a href="#yokai-detail">妖怪詳細</a>
+        <a href="#visit-composer">訪問記の投稿</a>
+      </nav>
+    </header>
+    <main>
+      <section id="yokai-detail" aria-labelledby="detail-title">
+        <h2 id="detail-title">妖怪詳細</h2>
+        <p class="sources">
+          対象：ゆかりの地
+          <a href="ayakasi/Features/yokai/NeoDetail.swift">画面の実装</a>
+          <a href="ayakasi/Features/spots/SpotVisitSection.swift"
+            >訪問記一覧の実装</a
+          >
+        </p>
+        <table aria-label="妖怪詳細のゆかりの地の仕様">
+          <thead>
+            <tr>
+              <th scope="col">分類</th>
+              <th scope="col">仕様</th>
+              <th scope="col">状態</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">導線</th>
+              <td>
+                「ゆかりの地」で、その妖怪に寄せられた訪問記をそのまま読める。Google
+                マップへの移動は不要。
+              </td>
+              <td><strong>決定</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">配色</th>
+              <td>
+                画面の背景は <code>appBackground</code>、スポットカードの背景は
+                <code>appCardBackground</code>。場所名は
+                <code>appTextPrimary</code>、都道府県と説明は
+                <code>appTextSecondary</code> を使う。
+              </td>
+              <td><strong>決定</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">文字</th>
+              <td>
+                「ゆかりの地」の見出しは
+                <code>.title3</code> の太字。カード内の場所名は
+                <code>.headline</code>、都道府県は <code>.caption</code>、説明は
+                <code>.subheadline</code>。
+              </td>
+              <td>要確認</td>
+            </tr>
+            <tr>
+              <th scope="row">ボタン</th>
+              <td>
+                ゆかりの地があるとき、右下の鉛筆ボタンで投稿欄を開く。読み上げ名は「訪問記を書く」。
+              </td>
+              <td>要確認</td>
+            </tr>
+            <tr>
+              <th scope="row">一覧</th>
+              <td>
+                訪問記の本文は先頭3行まで。写真は先頭の1枚を表示し、複数ある場合は枚数を重ねる。タップで全文と写真を開く。
+              </td>
+              <td>要確認</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="visit-composer" aria-labelledby="composer-title">
+        <h2 id="composer-title">訪問記の投稿</h2>
+        <p class="sources">
+          対象：デバッグ版の投稿欄
+          <a href="ayakasi/Features/spots/SpotVisitComposer.swift"
+            >投稿欄の実装</a
+          >
+        </p>
+        <table aria-label="訪問記の投稿仕様">
+          <thead>
+            <tr>
+              <th scope="col">分類</th>
+              <th scope="col">仕様</th>
+              <th scope="col">状態</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">入力</th>
+              <td>
+                本文と写真を投稿できる。タイトルと訪問日の入力欄は設けない。
+              </td>
+              <td><strong>決定</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">写真</th>
+              <td>1回の投稿に添付できる写真は最大4枚。</td>
+              <td><strong>決定</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">訪問先</th>
+              <td>
+                候補が1か所なら場所名を表示する。複数なら「訪問先を選ぶ」から選択する。
+              </td>
+              <td>要確認</td>
+            </tr>
+            <tr>
+              <th scope="row">ボタン</th>
+              <td>
+                キーボードの上に、左から写真ボタン、本文欄、「送信」を並べる。写真のプレビューはその上に置き、各写真の右上から外せる。
+              </td>
+              <td>要確認</td>
+            </tr>
+            <tr>
+              <th scope="row">文字</th>
+              <td>
+                本文は <code>.body</code> で1〜3行、送信ボタンは
+                <code>.headline</code>。
+              </td>
+              <td>要確認</td>
+            </tr>
+            <tr>
+              <th scope="row">配色</th>
+              <td>
+                投稿欄の背景は <code>appCardBackground</code>、本文欄の背景は
+                <code>appTextFieldBackground</code>。入力エラーには
+                <code>appError</code> を使う。
+              </td>
+              <td>要確認</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>
