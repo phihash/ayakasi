@@ -69,7 +69,7 @@ struct SettingView: View {
                     .padding(.top, 20)
                     
 
-                    VStack(spacing: 0) {
+                    VStack(spacing: 6) {
                         SettingRowLink(title: "ブックマーク一覧", destination: FavoriteYokaiView())
                             .simultaneousGesture(TapGesture().onEnded {
                                 Analytics.trackScreenView(screenName: "ブックマーク一覧(設定)")
