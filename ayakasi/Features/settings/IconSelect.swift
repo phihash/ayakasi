@@ -6,41 +6,41 @@ extension Notification.Name {
     static let appIconDidChange = Notification.Name("appIconDidChange")
 }
 
-struct IconSelect: View {
-    private enum AppIcon: String, CaseIterable, Identifiable {
-        case primary
-        case kappa = "KappaIcon"
-        case rokuro = "RokuroIcon"
+enum AppIcon: String, CaseIterable, Identifiable {
+    case primary
+    case kappa = "KappaIcon"
+    case rokuro = "RokuroIcon"
 
-        var id: String { rawValue }
+    var id: String { rawValue }
 
-        var alternateIconName: String? {
-            self == .primary ? nil : rawValue
-        }
+    var alternateIconName: String? {
+        self == .primary ? nil : rawValue
+    }
 
-        var title: String {
-            switch self {
-            case .primary:
-                return "小僧アイコン"
-            case .kappa:
-                return "河童アイコン"
-            case .rokuro:
-                return "ろくろ首アイコン"
-            }
-        }
-
-        var imageName: String {
-            switch self {
-            case .primary:
-                return "settingIcon"
-            case .kappa:
-                return "kappaicon1"
-            case .rokuro:
-                return "rokuroicon"
-            }
+    var title: String {
+        switch self {
+        case .primary:
+            return "小僧アイコン"
+        case .kappa:
+            return "河童アイコン"
+        case .rokuro:
+            return "ろくろ首アイコン"
         }
     }
 
+    var imageName: String {
+        switch self {
+        case .primary:
+            return "settingIcon"
+        case .kappa:
+            return "kappaicon1"
+        case .rokuro:
+            return "rokuroicon"
+        }
+    }
+}
+
+struct IconSelect: View {
     @State private var selectedIconName = UIApplication.shared.alternateIconName
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -138,32 +138,41 @@ struct IconSelect: View {
 
     @ViewBuilder
     private func thumbnail(for icon: AppIcon) -> some View {
-        let image = Image(icon.imageName).resizable().scaledToFill()
         if reduceMotion || selectedIconName != icon.alternateIconName {
-            image
+            Image(icon.imageName).resizable().scaledToFill()
         } else {
-            image.keyframeAnimator(initialValue: 0.0, trigger: playCount[icon, default: 0]) { content, time in
-                if time <= 0 || time >= 1 {
-                    content
-                } else {
-                    switch icon {
-                    case .primary:
-                        if let frame = Self.blinkFrame(at: time) {
-                            Image(decorative: frame, scale: 1).resizable().scaledToFit()
-                        } else {
-                            content
-                        }
-                    case .kappa:
-                        content.overlay { Self.waterSplash(at: time) }
-                    case .rokuro:
-                        Self.stretchNeck(image: Image(icon.imageName), at: time)
+            AppIconReaction(icon: icon, playCount: playCount[icon, default: 0])
+        }
+    }
+}
+
+struct AppIconReaction: View {
+    let icon: AppIcon
+    let playCount: Int
+
+    var body: some View {
+        let image = Image(icon.imageName).resizable().scaledToFill()
+        image.keyframeAnimator(initialValue: 0.0, trigger: playCount) { content, time in
+            if time <= 0 || time >= 1 {
+                content
+            } else {
+                switch icon {
+                case .primary:
+                    if let frame = Self.blinkFrame(at: time) {
+                        Image(decorative: frame, scale: 1).resizable().scaledToFit()
+                    } else {
+                        content
                     }
+                case .kappa:
+                    content.overlay { Self.waterSplash(at: time) }
+                case .rokuro:
+                    Self.stretchNeck(image: Image(icon.imageName), at: time)
                 }
-            } keyframes: { _ in
-                MoveKeyframe(0)
-                LinearKeyframe(1, duration: 0.85)
-                MoveKeyframe(0)
             }
+        } keyframes: { _ in
+            MoveKeyframe(0)
+            LinearKeyframe(1, duration: 0.85)
+            MoveKeyframe(0)
         }
     }
 

@@ -5,6 +5,8 @@ import UIKit
 struct SettingView: View {
     @EnvironmentObject var authVM : AuthViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var iconPlayCount = 0
     @State private var showLogoutAlert = false
     @State private var showDeleteAccountAlert = false
     @State private var showClearCacheAlert = false
@@ -15,33 +17,35 @@ struct SettingView: View {
     @AppStorage(AppFontChoice.storageKey) private var fontChoice: AppFontChoice = .standard
     @State private var messages: [Message] = []
 
-    private var settingIconImageName: String {
-        switch currentAppIconName {
-        case "KappaIcon":
-            return "kappaicon1"
-        case "RokuroIcon":
-            return "rokuroicon"
-        default:
-            return "settingIcon"
-        }
-    }
-
-    private var staticIcon: some View {
-        Image(settingIconImageName)
-            .resizable()
-            .scaledToFill()
+    private var headerIconType: AppIcon {
+        currentAppIconName.flatMap(AppIcon.init(rawValue:)) ?? .primary
     }
 
     @ViewBuilder
     private var headerIcon: some View {
-        if !reduceMotion, settingIconImageName == "settingIcon",
-           let url = Bundle.main.url(forResource: "kozou-blink", withExtension: "gif") {
-            KFAnimatedImage.dataProvider(LocalFileImageDataProvider(fileURL: url))
-                .cacheMemoryOnly()
-                .configure { $0.contentMode = .scaleAspectFill }
-                .placeholder { staticIcon }
+        let icon = headerIconType
+        let still = Image(icon.imageName).resizable().scaledToFill()
+        if reduceMotion || scenePhase != .active {
+            still
+        } else if icon == .primary {
+            if let url = Bundle.main.url(forResource: "kozou-blink", withExtension: "gif") {
+                KFAnimatedImage.dataProvider(LocalFileImageDataProvider(fileURL: url))
+                    .cacheMemoryOnly()
+                    .configure { $0.contentMode = .scaleAspectFill }
+                    .placeholder { still }
+            } else {
+                still
+            }
         } else {
-            staticIcon
+            AppIconReaction(icon: icon, playCount: iconPlayCount)
+                .task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    while !Task.isCancelled {
+                        iconPlayCount += 1
+                        try? await Task.sleep(for: .seconds(3.5))
+                    }
+                }
+                .id(icon)
         }
     }
 
