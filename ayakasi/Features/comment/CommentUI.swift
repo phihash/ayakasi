@@ -115,7 +115,7 @@ struct CommentEmptyState: View {
             .frame(width: 48, height: 32)
     }
 
-    private func swirl(progress: CGFloat) -> some View {
+    private nonisolated static func swirl(progress: CGFloat) -> some View {
         Path { line in
             line.move(to: CGPoint(x: 2, y: 13))
             line.addCurve(to: CGPoint(x: 25, y: 5),
@@ -148,10 +148,10 @@ struct CommentEmptyState: View {
 
                     Group {
                         if reduceMotion {
-                            thoughtBubble.overlay { swirl(progress: 1) }
+                            thoughtBubble.overlay { Self.swirl(progress: 1) }
                         } else {
                             thoughtBubble.keyframeAnimator(initialValue: CGFloat(0.22), repeating: true) { bubble, progress in
-                                bubble.overlay { swirl(progress: progress) }
+                                bubble.overlay { Self.swirl(progress: progress) }
                             } keyframes: { _ in
                                 CubicKeyframe(1, duration: 1.65)
                                 LinearKeyframe(1, duration: 0.85)

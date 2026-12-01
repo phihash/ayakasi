@@ -242,15 +242,15 @@ private struct FlusteredKozou: View {
             .frame(width: 128, height: 128)
             .overlay(alignment: .topLeading) {
                 if reduceMotion {
-                    drop(size: 12, tilt: -110)
+                    Self.drop(size: 12, tilt: -110)
                         .offset(x: 114, y: 22)
                 } else {
                     Color.clear
                         .keyframeAnimator(initialValue: 0.0, repeating: true) { layer, time in
                             layer.overlay(alignment: .topLeading) {
-                                movingDrop(size: 13, tilt: -112, rise: -9, progress: time)
+                                Self.movingDrop(size: 13, tilt: -112, rise: -9, progress: time)
                                     .offset(x: 101, y: 28)
-                                movingDrop(size: 9, tilt: -84, rise: 2, progress: time - 0.18)
+                                Self.movingDrop(size: 9, tilt: -84, rise: 2, progress: time - 0.18)
                                     .offset(x: 105, y: 36)
                             }
                         } keyframes: { _ in
@@ -262,7 +262,7 @@ private struct FlusteredKozou: View {
             }
     }
 
-    private func drop(size: CGFloat, tilt: Double) -> some View {
+    private nonisolated static func drop(size: CGFloat, tilt: Double) -> some View {
         Image(systemName: "drop.fill")
             .resizable()
             .scaledToFit()
@@ -271,7 +271,7 @@ private struct FlusteredKozou: View {
             .rotationEffect(.degrees(tilt))
     }
 
-    private func movingDrop(size: CGFloat, tilt: Double, rise: CGFloat, progress: Double) -> some View {
+    private nonisolated static func movingDrop(size: CGFloat, tilt: Double, rise: CGFloat, progress: Double) -> some View {
         let t = min(max(progress, 0), 1)
         let travel = 1 - (1 - t) * (1 - t)
         return drop(size: size, tilt: tilt)
