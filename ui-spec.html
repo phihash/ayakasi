@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>画面別UI仕様 | 妖怪図鑑</title>
+    <title>UI仕様 | 妖怪図鑑</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -209,18 +209,54 @@
   </head>
   <body>
     <header>
-      <h1 id="settings-tab">設定タブ</h1>
-      <div class="settings-layout">
-        <img
-          class="settings-screenshot"
-          src="screenshots/settings-tab.png"
-          width="1206"
-          height="2622"
-          alt="設定タブの全体。ライトモード・未ログイン時の表示"
-        />
-        <div class="settings-elements">
-          <h2>要素</h2>
-          <h3>アイコン</h3>
+      <p>妖怪図鑑 iOS</p>
+      <h1>UI仕様</h1>
+      <p>
+        「決定」は採用した仕様、「要確認」は現行の実装を見て判断する項目です。
+      </p>
+      <nav aria-label="目次">
+        <a href="#icons">アイコン</a>
+        <a href="#settings-tab">設定画面</a>
+        <a href="#yokai-detail">妖怪詳細</a>
+        <a href="#visit-composer">訪問記の投稿</a>
+      </nav>
+    </header>
+    <main>
+      <section aria-labelledby="icons">
+        <h2 id="icons">アイコン</h2>
+        <ul>
+          <li><strong>地図ピン</strong>　妖怪詳細画面の「ゆかりの地」の左</li>
+          <li><strong>地図ピン</strong>　訪問記の投稿画面で、訪問先が1か所のときの地名の左</li>
+          <li><strong>地図ピン</strong>　訪問記の投稿画面で、訪問先が複数あるときの選択欄の左端</li>
+          <li><strong>吹き出し</strong>　図鑑画面の「最近のコメント」の左</li>
+          <li><strong>吹き出し</strong>　妖怪詳細画面の「コメント」の左</li>
+          <li><strong>歯車</strong>　図鑑画面の右上。タップすると設定画面が開く</li>
+          <li><strong>閉じた本</strong>　妖怪詳細画面の「物語」の左</li>
+          <li><strong>下向きの山括弧</strong>　図鑑画面のカテゴリ名の右</li>
+          <li><strong>下向きの山括弧</strong>　訪問記の投稿画面で、訪問先が複数あるときの選択欄の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「匿名で問い合わせ」行の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「みなさんの声」行の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「プライバシーポリシー」行の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「利用規約」行の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「新規登録」行の右端（未ログイン時）</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「ログイン」行の右端（未ログイン時）</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「パスワード変更」行の右端（ログイン時）</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「アプリアイコン」行の右端</li>
+          <li><strong>右向きの山括弧</strong>　設定画面の「画像の計測(DEBUG)」行の右端（デバッグ版）</li>
+          <li><strong>小僧</strong>　設定画面の「妖怪図鑑」の上（小僧を選択中、80 × 80 pt、角丸16 pt）</li>
+          <li><strong>小僧</strong>　アプリアイコン選択画面の「小僧アイコン」の左</li>
+          <li><strong>河童</strong>　設定画面の「妖怪図鑑」の上（河童を選択中、80 × 80 pt、角丸16 pt）</li>
+          <li><strong>河童</strong>　アプリアイコン選択画面の「河童アイコン」の左</li>
+          <li><strong>ろくろ首</strong>　設定画面の「妖怪図鑑」の上（ろくろ首を選択中、80 × 80 pt、角丸16 pt）</li>
+          <li><strong>ろくろ首</strong>　アプリアイコン選択画面の「ろくろ首アイコン」の左</li>
+          <li><strong>丸付きのチェックマーク</strong>　アプリアイコン選択画面の「小僧アイコン」行の右端（選択中のみ）</li>
+          <li><strong>丸付きのチェックマーク</strong>　アプリアイコン選択画面の「河童アイコン」行の右端（選択中のみ）</li>
+          <li><strong>丸付きのチェックマーク</strong>　アプリアイコン選択画面の「ろくろ首アイコン」行の右端（選択中のみ）</li>
+          <li><strong>虫眼鏡</strong>　ボトムナビの「図鑑」の上</li>
+          <li><strong>足あと</strong>　ボトムナビの「スポット」の上</li>
+          <li><strong>カレンダー</strong>　ボトムナビの「イベント」の上</li>
+          <li><strong>しおり</strong>　ボトムナビの「ブックマーク」の上</li>
+        </ul>
           <div class="settings-icons">
             <img
               src="ayakasi/Assets.xcassets/settingIcon.imageset/youkai_icon%201.png"
@@ -235,11 +271,19 @@
               alt="ろくろ首"
             />
           </div>
-          <p>
-            画面上部には選択中のアプリアイコンを80 × 80 pt、角丸16
-            ptで表示する。リンク行の右端には <code>chevron.right</code> を置く。
-          </p>
-
+      </section>
+      <section aria-labelledby="settings-tab">
+      <h2 id="settings-tab">設定画面</h2>
+      <div class="settings-layout">
+        <img
+          class="settings-screenshot"
+          src="screenshots/settings-tab.png"
+          width="1206"
+          height="2622"
+          alt="設定画面の全体。ライトモード・未ログイン時の表示"
+        />
+        <div class="settings-elements">
+          <h2>要素</h2>
           <h3>文字</h3>
           <ul>
             <li>ナビゲーションタイトル「設定」は上部中央に表示する。</li>
@@ -249,7 +293,7 @@
               <code>.caption</code> の補助色。
             </li>
             <li>
-              「ブックマーク一覧」「書体」などの行ラベルは
+              「アプリアイコン」「書体」などの行ラベルは
               <code>.subheadline</code>。
             </li>
           </ul>
@@ -277,10 +321,10 @@
           <h3>リンク</h3>
           <ul>
             <li>
-              「ブックマーク一覧」「みなさんの声」「アプリアイコン」はアプリ内の画面を開く。デバッグ版には「画像の計測(DEBUG)」も表示する。
+              「みなさんの声」「アプリアイコン」はアプリ内の画面を開く。デバッグ版には「画像の計測(DEBUG)」も表示する。
             </li>
             <li>
-              「匿名で問い合わせ」「プライバシーポリシー」「利用規約」はWebページを開く。
+              「匿名で問い合わせ」はWebページを開く。「プライバシーポリシー」「利用規約」は管理画面で公開した本文をアプリ内に表示する。
             </li>
             <li>
               アカウントの項目は、未ログイン時に「新規登録」「ログイン」、ログイン中に「パスワード変更」を表示する。
@@ -294,7 +338,7 @@
 
           <h3>区切り線</h3>
           <p>
-            ブックマーク、問い合わせ・規約、アカウントの各グループの末尾に細い横線を引き、上下に12
+            問い合わせ・規約、アカウントの各グループの末尾に細い横線を引き、上下に12
             ptずつ余白を置く。
           </p>
 
@@ -311,26 +355,14 @@
 
           <h3>タブバー</h3>
           <p>
-            画面下部の5つのタブはアプリ共通。「設定」を開いている間は、歯車とラベルが
-            <code>appSecondary</code> の色になる。
+            画面下部には「図鑑」「スポット」「イベント」「ブックマーク」が並ぶ。設定は図鑑の右上の歯車から開く。
           </p>
         </div>
         <h2>アクション</h2>
         <h3>アイコン変更時のフィードバック</h3>
       </div>
 
-      <p>妖怪図鑑 iOS</p>
-      <h1>画面別UI仕様</h1>
-      <p>
-        「決定」は採用した仕様、「要確認」は現行の実装を見て判断する項目です。
-      </p>
-      <nav aria-label="画面一覧">
-        <a href="#settings-tab">設定タブ</a>
-        <a href="#yokai-detail">妖怪詳細</a>
-        <a href="#visit-composer">訪問記の投稿</a>
-      </nav>
-    </header>
-    <main>
+      </section>
       <section id="yokai-detail" aria-labelledby="detail-title">
         <h2 id="detail-title">妖怪詳細</h2>
         <p class="sources">
