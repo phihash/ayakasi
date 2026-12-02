@@ -85,12 +85,12 @@ struct RegisterView: View {
                 .multilineTextAlignment(.center)
 
             HStack(spacing: 20) {
-                NavigationLink(destination: WebView(url: URL(string: AppConstants.termsOfServiceURL))) {
+                NavigationLink(destination: LegalDocumentView(document: .terms)) {
                     Text("利用規約")
                         .appFont(.footnote, weight: .medium)
                         .foregroundStyle(Color.appSecondary)
                 }
-                NavigationLink(destination: WebView(url: URL(string: AppConstants.privacyPolicyURL))) {
+                NavigationLink(destination: LegalDocumentView(document: .privacy)) {
                     Text("プライバシーポリシー")
                         .appFont(.footnote, weight: .medium)
                         .foregroundStyle(Color.appSecondary)

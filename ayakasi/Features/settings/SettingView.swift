@@ -50,142 +50,132 @@ struct SettingView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    VStack(spacing: 12) {
-                        headerIcon
-                            .frame(width: 80, height: 80)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 12) {
+                    headerIcon
+                        .frame(width: 80, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                        Text("妖怪図鑑")
-                            .appFont(.title3)
-                            .fontWeight(.semibold)
+                    Text("妖怪図鑑")
+                        .appFont(.title3)
+                        .fontWeight(.semibold)
 
-                        Text("Version \(Bundle.main.appVersion)")
-                            .appFont(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 20)
-                    
+                    Text("Version \(Bundle.main.appVersion)")
+                        .appFont(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .padding(.top, 20)
 
-                    VStack(spacing: 6) {
-                        SettingRowLink(title: "ブックマーク一覧", destination: FavoriteYokaiView())
-                            .simultaneousGesture(TapGesture().onEnded {
-                                Analytics.trackScreenView(screenName: "ブックマーク一覧(設定)")
-                            })
-                        Divider()
-                            .padding(.leading, 4)
-                            .padding(.vertical, 12)
 
-                        SettingRowLink(title: "匿名で問い合わせ", destination: WebView(url: URL(string: AppConstants.contactFormURL)))
-                            .simultaneousGesture(TapGesture().onEnded {
-                                Analytics.trackScreenView(screenName: "匿名で問い合わせ")
-                            })
-
-                        NavigationLink(destination: MessageUI(messages: messages)) {
-                            HStack {
-                                Text("みなさんの声")
-                                    .appFont(.subheadline)
-                                if Message.hasNew(in: messages) {
-                                    Text("NEW")
-                                        .appFont(.caption2)
-                                        .fontWeight(.bold)
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Color.red)
-                                        .cornerRadius(4)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .appFont(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(.vertical, 12)
-                        }
-                        .foregroundStyle(.primary)
+                VStack(spacing: 6) {
+                    SettingRowLink(title: "匿名で問い合わせ", destination: WebView(url: URL(string: AppConstants.contactFormURL)))
                         .simultaneousGesture(TapGesture().onEnded {
-                            Analytics.trackScreenView(screenName: "みなさんの声")
+                            Analytics.trackScreenView(screenName: "匿名で問い合わせ")
                         })
 
-                        SettingRowLink(title: "プライバシーポリシー", destination: WebView(url: URL(string: AppConstants.privacyPolicyURL)))
-          
-                        SettingRowLink(title: "利用規約", destination: WebView(url: URL(string: AppConstants.termsOfServiceURL)))
-                        Divider()
-                            .padding(.leading, 4)
-                            .padding(.vertical, 12)
-                        
-                        if authVM.authStatus != .authenticated {
-                            SettingRowLink(title: "新規登録", destination: RegisterView())
-
-                            SettingRowLink(title: "ログイン", destination: LoginView())
-                        }
-
-                        if authVM.authStatus == .authenticated {
-                            SettingRowLink(title: "パスワード変更", destination: ChangePasswordView())
-
-                            SettingRowButton(title: "ログアウト") {
-                                showLogoutAlert = true
-                            }
-
-                            SettingRowButton(title: "アカウント削除", color: .appError) {
-                                showDeleteAccountAlert = true
-                            }
-                           
-                        }
-
-
-                        Divider()
-                            .padding(.leading, 4)
-                            .padding(.vertical, 12)
-
-                        SettingRowToggle(title: "ダークモード", isOn: $isDarkMode)
-
+                    NavigationLink(destination: MessageUI(messages: messages)) {
                         HStack {
-                            Text("書体")
+                            Text("みなさんの声")
                                 .appFont(.subheadline)
+                            if Message.hasNew(in: messages) {
+                                Text("NEW")
+                                    .appFont(.caption2)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(Color.red)
+                                    .cornerRadius(4)
+                            }
                             Spacer()
-                            Picker("書体", selection: $fontChoice) {
-                                ForEach(AppFontChoice.allCases) { Text($0.label).tag($0) }
-                            }
-                            .labelsHidden()
-                            .onChange(of: fontChoice) { _, choice in
-                                Analytics.trackFontChanged(font: choice.rawValue)
-                            }
+                            Image(systemName: "chevron.right")
+                                .appFont(.caption)
+                                .foregroundColor(.secondary)
                         }
                         .padding(.vertical, 12)
-
-                        SettingRowLink(title: "アプリアイコン", destination: IconSelect())
-
-                        ShareLink(item: URL(string: "https://apps.apple.com/jp/app/%E5%A6%96%E6%80%AA%E5%9B%B3%E9%91%91/id6749905503")!) {
-                            HStack {
-                                Text("アプリを共有する")
-                                    .appFont(.subheadline)
-                                Spacer()
-                            }
-                            .padding(.vertical, 12)
-                        }
-                        .foregroundStyle(.primary)
-
-                        #if DEBUG
-                        SettingRowLink(title: "画像の計測(DEBUG)", destination: ImageBenchmarkView())
-                        #endif
-
-                        
-                        SettingRowButton(title: "キャッシュを削除する") {
-                            showClearCacheAlert = true
-                        }
-
-     
                     }
-                    .padding(.horizontal, 20)
+                    .foregroundStyle(.primary)
+                    .simultaneousGesture(TapGesture().onEnded {
+                        Analytics.trackScreenView(screenName: "みなさんの声")
+                    })
+
+                    SettingRowLink(title: "プライバシーポリシー", destination: LegalDocumentView(document: .privacy))
+
+                    SettingRowLink(title: "利用規約", destination: LegalDocumentView(document: .terms))
+                    Divider()
+                        .padding(.leading, 4)
+                        .padding(.vertical, 12)
+
+                    if authVM.authStatus != .authenticated {
+                        SettingRowLink(title: "新規登録", destination: RegisterView())
+
+                        SettingRowLink(title: "ログイン", destination: LoginView())
+                    }
+
+                    if authVM.authStatus == .authenticated {
+                        SettingRowLink(title: "パスワード変更", destination: ChangePasswordView())
+
+                        SettingRowButton(title: "ログアウト") {
+                            showLogoutAlert = true
+                        }
+
+                        SettingRowButton(title: "アカウント削除", color: .appError) {
+                            showDeleteAccountAlert = true
+                        }
+
+                    }
+
+
+                    Divider()
+                        .padding(.leading, 4)
+                        .padding(.vertical, 12)
+
+                    SettingRowToggle(title: "ダークモード", isOn: $isDarkMode)
+
+                    HStack {
+                        Text("書体")
+                            .appFont(.subheadline)
+                        Spacer()
+                        Picker("書体", selection: $fontChoice) {
+                            ForEach(AppFontChoice.allCases) { Text($0.label).tag($0) }
+                        }
+                        .labelsHidden()
+                        .onChange(of: fontChoice) { _, choice in
+                            Analytics.trackFontChanged(font: choice.rawValue)
+                        }
+                    }
+                    .padding(.vertical, 12)
+
+                    SettingRowLink(title: "アプリアイコン", destination: IconSelect())
+
+                    ShareLink(item: URL(string: "https://apps.apple.com/jp/app/%E5%A6%96%E6%80%AA%E5%9B%B3%E9%91%91/id6749905503")!) {
+                        HStack {
+                            Text("アプリを共有する")
+                                .appFont(.subheadline)
+                            Spacer()
+                        }
+                        .padding(.vertical, 12)
+                    }
+                    .foregroundStyle(.primary)
+
+                    #if DEBUG
+                    SettingRowLink(title: "画像の計測(DEBUG)", destination: ImageBenchmarkView())
+                    #endif
+
+
+                    SettingRowButton(title: "キャッシュを削除する") {
+                        showClearCacheAlert = true
+                    }
+
+
                 }
-                .padding(.bottom, 20)
+                .padding(.horizontal, 20)
             }
-            .navigationTitle("設定")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.bottom, 20)
         }
+        .navigationTitle("設定")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             currentAppIconName = UIApplication.shared.alternateIconName
         }

@@ -1,7 +1,15 @@
 import SwiftUI
 
 struct Container: View {
-    @State private var selection : Int = 0
+    private enum Tab: String {
+        case catalog = "図鑑"
+        case spots = "スポット"
+        case events = "イベント"
+        case bookmarks = "ブックマーク"
+    }
+
+    @State private var selection: Tab = .catalog
+    @State private var catalogPath = NavigationPath()
     @EnvironmentObject private var router: DeepLinkRouter
     @Environment(\.openURL) private var openURL
     @State private var updateURL: URL?
@@ -9,22 +17,30 @@ struct Container: View {
     @StateObject private var store = YokaiStore.shared
 
     var body: some View {
-        switch store.phase {
-        case .loading:
-            ProgressView("読み込み中…")
-        case .failed:
-            ContentUnavailableView {
-                Label("読み込みに失敗しました", systemImage: "wifi.exclamationmark")
-            } description: {
-                Text("通信環境を確認して、もう一度お試しください。")
-            } actions: {
-                Button("もう一度読み込む") {
-                    Task { await store.refresh() }
+        Group {
+            switch store.phase {
+            case .loading:
+                ProgressView("読み込み中…")
+            case .failed:
+                ContentUnavailableView {
+                    Label("読み込みに失敗しました", systemImage: "wifi.exclamationmark")
+                } description: {
+                    Text("通信環境を確認して、もう一度お試しください。")
+                } actions: {
+                    Button("もう一度読み込む") {
+                        Task { await store.refresh() }
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
+            case .ready:
+                mainTab
             }
-        case .ready:
-            mainTab
+        }
+        .onOpenURL { url in
+            guard url.scheme == "ayakasi", url.host == "yokai",
+                  let id = url.pathComponents.dropFirst().first else { return }
+            Analytics.trackAppOpened(source: "url")
+            router.pendingYokaiId = id
         }
     }
 
@@ -32,70 +48,53 @@ struct Container: View {
         ZStack{
             TabView(selection: $selection) {
 
-                SearchView()
+                SearchView(path: $catalogPath)
                     .tabItem {
-                        Image("search")
-                            .renderingMode(.template)
-                        Text("さがす")
+                        Image("search").renderingMode(.template)
+                        Text(Tab.catalog.rawValue)
                     }
-                    .tag(0)
+                    .tag(Tab.catalog)
 
                 JapanView()
                     .tabItem {
-                        Image("footprint")
-                            .renderingMode(.template)
-                        Text("スポット")
+                        Image("footprint").renderingMode(.template)
+                        Text(Tab.spots.rawValue)
                     }
-                    .tag(1)
+                    .tag(Tab.spots)
 
                 HomeView()
                     .tabItem {
-                        Image("event1")
-                            .renderingMode(.template)
-                        Text("イベント")
+                        Image("event1").renderingMode(.template)
+                        Text(Tab.events.rawValue)
                     }
-                    .tag(2)
+                    .tag(Tab.events)
 
-                CommunityView()
-                    .tabItem {
-                        Image("forum")
-                            .renderingMode(.template)
-                        Text("コメント")
+                NavigationStack {
+                    FavoriteYokaiView {
+                        catalogPath = NavigationPath()
+                        selection = .catalog
                     }
-                    .tag(3)
-
-                SettingView()
-                    .tabItem {
-                        Image("settings")
-                            .renderingMode(.template)
-                        Text("設定")
-                    }
-                    .tag(4)
-
+                }
+                .tabItem {
+                    Image("tabBookmark").renderingMode(.template)
+                    Text(Tab.bookmarks.rawValue)
+                }
+                .tag(Tab.bookmarks)
             }
             .tint(.appSecondary)
-            .onChange(of: router.pendingYokaiId) { _, newValue in
-                // 通知タップで妖怪IDが来たら検索タブへ（SearchViewが遷移を消化する）
-                if newValue != nil { selection = 0 }
+            .onChange(of: router.pendingYokaiId, initial: true) { _, id in
+                guard let id else { return }
+                router.pendingYokaiId = nil
+                guard let yokai = yokaiById(id) else { return }
+                catalogPath = NavigationPath([CatalogRoute.detail(yokai, source: "notification")])
+                selection = .catalog
             }
-            .onOpenURL { url in
-                guard url.scheme == "ayakasi" else { return }
-                Analytics.trackAppOpened(source: "url")
-                // ayakasi://yokai/<documentId> → 妖怪詳細へ
-                if url.host == "yokai", let id = url.pathComponents.dropFirst().first {
-                    router.pendingYokaiId = id
-                }
+            .onChange(of: router.pendingEventURL, initial: true) { _, url in
+                if url != nil { selection = .events }
             }
-            .onChange(of: router.pendingEventURL) { _, newValue in
-                // 通知タップでイベントURLが来たらイベントタブへ（HomeViewが消化する）
-                if newValue != nil { selection = 2 }
-            }
-            .onChange(of: selection) { _, newValue in
-                let tabNames = ["検索", "スポット", "イベント", "コメント", "設定"]
-                if newValue < tabNames.count {
-                    Analytics.trackTabChanged(tabName: tabNames[newValue])
-                    Analytics.trackScreenView(screenName: tabNames[newValue])
-                }
+            .onChange(of: selection) { _, tab in
+                Analytics.trackTabChanged(tabName: tab.rawValue)
+                Analytics.trackScreenView(screenName: tab.rawValue)
             }
             .task {
                 // アップデート確認は1日1回まで（更新がある時だけ案内を出す）

@@ -1,11 +1,16 @@
 import SwiftUI
 
-struct SearchView: View {
-    @State private var selectedCategory = YokaiCategories.popularLabel
-    @State private var selectedYokai: Ayakasi? = nil
-    @State private var selectedSource = "category"
-    @EnvironmentObject private var router: DeepLinkRouter
+enum CatalogRoute: Hashable {
+    case settings
+    case comments
+    case detail(Ayakasi, source: String)
+}
 
+struct SearchView: View {
+    @Binding var path: NavigationPath
+    @State private var searchText = ""
+    @State private var lastTrackedKeyword = ""
+    @State private var selectedCategory = YokaiCategories.popularLabel
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var columns: [GridItem] { NeoCardItem.gridColumns(sizeClass) }
 
@@ -24,210 +29,153 @@ struct SearchView: View {
         }
     }
 
-    var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(filteredYokai, id: \.id) { yokai in
-                            NeoCardItem(item: yokai) {
-                                selectedSource = selectedCategory == YokaiCategories.popularLabel ? "popular" : "category"
-                                selectedYokai = yokai
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 60)
-                }
-
-                VStack(spacing: 12) {
-                    // 設定の奥にしかないと見つからないという問い合わせがあったので、最初に開くタブに置く
-                    NavigationLink {
-                        FavoriteYokaiView()
-                    } label: {
-                        ActionCircleIcon(systemName: "bookmark")
-                    }
-                    .simultaneousGesture(TapGesture().onEnded {
-                        Analytics.trackScreenView(screenName: "ブックマーク一覧(さがす)")
-                    })
-                    .accessibilityLabel("ブックマーク一覧")
-
-                    // キーワード検索(カテゴリに関係なく全妖怪から)
-                    NavigationLink {
-                        YokaiSearchView { yokai in
-                            selectedSource = "search"
-                            selectedYokai = yokai
-                        }
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .appFont(.title3)
-                            .fontWeight(.semibold)
-                            .foregroundColor(.white)
-                            .frame(width: 56, height: 56)
-                            .background(Color.appSecondary)
-                            .clipShape(Circle())
-                            .shadow(color: .black.opacity(0.18), radius: 8, x: 0, y: 4)
-                    }
-                    .accessibilityLabel("妖怪を検索")
-                }
-                .padding(.trailing, 20)
-                .padding(.bottom, 24)
-            }
-            .background(Color.appBackground)
-            .navigationTitle("さがす")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("カテゴリ", selection: $selectedCategory) {
-                            ForEach(availableCategories, id: \.self) { category in
-                                Text(category).tag(category)
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text(selectedCategory)
-                            Image(systemName: "chevron.down")
-                                .appFont(.caption2)
-                        }
-                    }
-                }
-            }
-            .navigationDestination(item: $selectedYokai) { yokai in
-                NeoDetail(yokai: yokai, source: selectedSource)
-            }
-        }
-        .onChange(of: selectedCategory) { _, newValue in
-            Analytics.trackCategorySelected(category: newValue)
-        }
-        .onChange(of: router.pendingYokaiId) { _, id in
-            consumeDeepLink(id)
-        }
-        .onAppear {
-            // コールド起動（通知タップで起動）時の取りこぼし対策
-            consumeDeepLink(router.pendingYokaiId)
-        }
-    }
-
-    /// 通知タップで来た documentId を消化して該当妖怪へ遷移
-    private func consumeDeepLink(_ id: String?) {
-        guard let id, let yokai = yokaiById(id) else { return }
-        selectedSource = "notification"
-        selectedYokai = yokai
-        router.pendingYokaiId = nil
-    }
-}
-
-// キーワード検索画面。上の検索FABから開く。
-struct YokaiSearchView: View {
-    @State private var searchText = ""
-    // 送信・結果タップ・画面を離れる、のどれでも計測を呼ぶので、同じ語を二重に送らないよう覚えておく
-    @State private var lastTrackedKeyword = ""
-    @FocusState private var isSearchFocused: Bool
-    let onSelect: (Ayakasi) -> Void
-
     private var trimmedSearchText: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var searchResults: [Ayakasi] {
-        let keyword = trimmedSearchText
-        guard !keyword.isEmpty else {
-            return []
-        }
-
-        return ayakasis.filter { ayakasi in
+    private func searchResults(for keyword: String) -> [Ayakasi] {
+        ayakasis.filter { ayakasi in
             ayakasi.name.localizedCaseInsensitiveContains(keyword) ||
             ayakasi.categories.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) ||
+            (ayakasi.relatedSpots?.contains(where: { $0.prefecture.localizedCaseInsensitiveContains(keyword) }) ?? false) ||
             (ayakasi.searchKeywords?.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) ?? false)
         }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.appTextSecondary)
-
-                TextField("キーワード検索", text: $searchText)
-                    .focused($isSearchFocused)
-                    .textInputAutocapitalization(.never)
-                    .submitLabel(.search)
-                    .onSubmit {
-                        trackSearchIfNeeded()
-                    }
-            }
-            .padding(12)
-            .background(Color.appCardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-
+        NavigationStack(path: $path) {
             ScrollView {
-                let results = searchResults
                 if trimmedSearchText.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 40))
-                            .foregroundColor(.appTextSecondary)
-
-                        Text("妖怪名、地域、読み方で検索できます")
-                            .appFont(.subheadline)
-                            .foregroundColor(.appTextSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 80)
-                } else if results.isEmpty {
-                    VStack(spacing: 12) {
-                        FlusteredKozou()
-                            .accessibilityHidden(true)
-
-                        Text("「\(searchText)」はヒットしませんでした")
-                            .appFont(.subheadline)
-                            .foregroundColor(.appTextSecondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 32)
+                    catalog
                 } else {
-                    LazyVStack(spacing: 10) {
-                        ForEach(results, id: \.id) { yokai in
-                            YokaiSearchResultItem(yokai: yokai) {
-                                trackSearchIfNeeded()
-                                onSelect(yokai)
-                            }
-                        }
+                    results
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.appBackground)
+            .navigationTitle("図鑑")
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "妖怪名・地域で検索")
+            .onSubmit(of: .search) { trackSearchIfNeeded(trimmedSearchText) }
+            .onDisappear { trackSearchIfNeeded(trimmedSearchText) }
+            .onChange(of: trimmedSearchText) { previous, current in
+                if current.isEmpty {
+                    trackSearchIfNeeded(previous)
+                    lastTrackedKeyword = ""
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: CatalogRoute.settings) {
+                        Label("設定", systemImage: "gearshape")
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
+                }
+            }
+            .navigationDestination(for: CatalogRoute.self) { route in
+                switch route {
+                case .settings:
+                    SettingView()
+                        .onAppear { Analytics.trackScreenView(screenName: "設定") }
+                case .comments:
+                    CommunityView()
+                        .onAppear { Analytics.trackScreenView(screenName: "コメント") }
+                case .detail(let yokai, let source):
+                    NeoDetail(yokai: yokai, source: source)
                 }
             }
         }
-        .background(Color.appBackground)
-        .navigationTitle("妖怪を検索")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
-        .onDisappear {
-            trackSearchIfNeeded()
-        }
-        .onAppear {
-            // 詳細から戻ったときにキーボードで結果を隠さないよう、まだ何も打っていないときだけ
-            if searchText.isEmpty {
-                isSearchFocused = true
-            }
+        .onChange(of: selectedCategory) { _, category in
+            Analytics.trackCategorySelected(category: category)
         }
     }
 
-    private func trackSearchIfNeeded() {
-        if !trimmedSearchText.isEmpty, trimmedSearchText != lastTrackedKeyword {
-            lastTrackedKeyword = trimmedSearchText
-            Analytics.trackSearch(keyword: trimmedSearchText)
-            if searchResults.isEmpty {
-                Analytics.trackSearchNoResult(keyword: trimmedSearchText)
+    private var catalog: some View {
+        VStack(spacing: 12) {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    categoryMenu
+                    Spacer()
+                    commentsLink
+                }
+                VStack(alignment: .leading) {
+                    categoryMenu
+                    commentsLink
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(filteredYokai, id: \.id) { yokai in
+                    NeoCardItem(item: yokai) {
+                        let source = selectedCategory == YokaiCategories.popularLabel ? "popular" : "category"
+                        path.append(CatalogRoute.detail(yokai, source: source))
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+
+    private var categoryMenu: some View {
+        Menu {
+            Picker("カテゴリ", selection: $selectedCategory) {
+                ForEach(availableCategories, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(selectedCategory).appFont(.subheadline, weight: .semibold)
+                Image(systemName: "chevron.down").appFont(.caption2)
+            }
+            .foregroundStyle(Color.appTextPrimary)
+            .frame(minHeight: 44)
+        }
+        .accessibilityLabel("カテゴリ")
+        .accessibilityValue(selectedCategory)
+    }
+
+    private var commentsLink: some View {
+        NavigationLink(value: CatalogRoute.comments) {
+            Label("最近のコメント", systemImage: "bubble.left.and.bubble.right")
+                .appFont(.subheadline)
+                .frame(minHeight: 44)
+        }
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        let matches = searchResults(for: trimmedSearchText)
+        if matches.isEmpty {
+            VStack(spacing: 12) {
+                FlusteredKozou().accessibilityHidden(true)
+                Text("「\(searchText)」はヒットしませんでした")
+                    .appFont(.subheadline)
+                    .foregroundStyle(Color.appTextSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 32)
+        } else {
+            LazyVStack(spacing: 10) {
+                ForEach(matches, id: \.id) { yokai in
+                    YokaiSearchResultItem(yokai: yokai) {
+                        trackSearchIfNeeded(trimmedSearchText)
+                        path.append(CatalogRoute.detail(yokai, source: "search"))
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+    }
+
+    private func trackSearchIfNeeded(_ keyword: String) {
+        guard !keyword.isEmpty, keyword != lastTrackedKeyword else { return }
+        lastTrackedKeyword = keyword
+        Analytics.trackSearch(keyword: keyword)
+        if searchResults(for: keyword).isEmpty {
+            Analytics.trackSearchNoResult(keyword: keyword)
         }
     }
 }

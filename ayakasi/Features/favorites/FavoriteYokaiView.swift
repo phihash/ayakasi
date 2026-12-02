@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FavoriteYokaiView: View {
+    let openCatalog: () -> Void
     @EnvironmentObject var favoriteService: FavoriteService
     @State private var selectedYokai: Ayakasi? = nil
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -53,6 +54,10 @@ struct FavoriteYokaiView: View {
                     .appFont(.subheadline)
                     .foregroundStyle(Color.appTextSecondary)
                     .multilineTextAlignment(.center)
+
+                Button("図鑑を開く", action: openCatalog)
+                    .appFont(.subheadline, weight: .semibold)
+                    .buttonStyle(.bordered)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 36)

@@ -3,15 +3,13 @@ import os
 
 struct CommunityView: View {
     var body: some View {
-        NavigationStack {
-            CommentFeedView()
-                .background(Color.appBackground)
-                .navigationTitle("コメント")
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationDestination(for: Ayakasi.self) { yokai in
-                    NeoDetail(yokai: yokai, source: "comment")
-                }
-        }
+        CommentFeedView()
+            .background(Color.appBackground)
+            .navigationTitle("最近のコメント")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: Ayakasi.self) { yokai in
+                NeoDetail(yokai: yokai, source: "comment")
+            }
     }
 }
 
