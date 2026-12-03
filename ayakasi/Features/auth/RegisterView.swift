@@ -4,6 +4,7 @@ struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var authVM: AuthViewModel
     @FocusState private var focus: Field?
+    @State private var selectedDocument: LegalDocument?
 
     private enum Field { case email, password, confirm }
 
@@ -24,7 +25,11 @@ struct RegisterView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Color.appBackground.ignoresSafeArea())
         .animation(.easeOut(duration: 0.2), value: authVM.message)
+        .navigationDestination(item: $selectedDocument) { document in
+            LegalDocumentView(document: document)
+        }
         .onDisappear {
+            guard selectedDocument == nil else { return }
             authVM.email = ""
             authVM.password = ""
             authVM.message = ""
@@ -35,10 +40,10 @@ struct RegisterView: View {
 
     private var form: some View {
         VStack(spacing: 24) {
-            AuthHeader(title: "妖怪図鑑", subtitle: "メールアドレスで登録")
+            AuthHeader(title: "妖怪図鑑", subtitle: "メールアドレスで登録", showsIcon: false)
 
             VStack(spacing: 16) {
-                AuthField(icon: "envelope", title: "メールアドレス", focused: focus == .email) {
+                AuthField(title: "メールアドレス", focused: focus == .email) {
                     TextField("mail@example.com", text: $authVM.email)
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
@@ -49,7 +54,7 @@ struct RegisterView: View {
                         .onSubmit { focus = .password }
                 }
 
-                AuthField(icon: "lock", title: "パスワード", focused: focus == .password) {
+                AuthField(title: "パスワード", focused: focus == .password) {
                     SecureField("6文字以上", text: $authVM.password)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .password)
@@ -57,7 +62,7 @@ struct RegisterView: View {
                         .onSubmit { focus = .confirm }
                 }
 
-                AuthField(icon: "lock.rotation", title: "パスワード（確認）", focused: focus == .confirm) {
+                AuthField(title: "パスワード（確認）", focused: focus == .confirm) {
                     SecureField("もう一度入力", text: $authVM.confirmPassword)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .confirm)
@@ -67,6 +72,7 @@ struct RegisterView: View {
             }
 
             AuthMessage(text: authVM.message)
+                .labelStyle(.titleOnly)
 
             AuthPrimaryButton(title: "登録", isLoading: authVM.isProcessing) {
                 Task { await authVM.signUp() }
@@ -78,26 +84,20 @@ struct RegisterView: View {
     }
 
     private var terms: some View {
-        VStack(spacing: 10) {
-            Text("登録すると利用規約およびプライバシーポリシーに同意したものとみなされます。")
-                .appFont(.footnote)
-                .foregroundStyle(Color.appTextSecondary)
-                .multilineTextAlignment(.center)
-
-            HStack(spacing: 20) {
-                NavigationLink(destination: LegalDocumentView(document: .terms)) {
-                    Text("利用規約")
-                        .appFont(.footnote, weight: .medium)
-                        .foregroundStyle(Color.appSecondary)
+        Text("登録すると、[利用規約](#terms)および[プライバシーポリシー](#privacy)に同意したものとみなされます。")
+            .appFont(.footnote)
+            .foregroundStyle(Color.appTextSecondary)
+            .tint(Color.appSecondary)
+            .multilineTextAlignment(.center)
+            .environment(\.openURL, OpenURLAction { url in
+                switch url.fragment {
+                case "terms": selectedDocument = .terms
+                case "privacy": selectedDocument = .privacy
+                default: return .discarded
                 }
-                NavigationLink(destination: LegalDocumentView(document: .privacy)) {
-                    Text("プライバシーポリシー")
-                        .appFont(.footnote, weight: .medium)
-                        .foregroundStyle(Color.appSecondary)
-                }
-            }
-        }
-        .padding(.top, 4)
+                return .handled
+            })
+            .padding(.top, 4)
     }
 
     private var verificationSent: some View {

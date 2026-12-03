@@ -90,19 +90,22 @@ struct LoginView: View {
 struct AuthHeader: View {
     let title: String
     let subtitle: String
+    var showsIcon = true
 
     var body: some View {
         VStack(spacing: 16) {
-            Image("settingIcon")
-                .resizable()
-                .scaledToFill()
-                .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Color.appTextPrimary.opacity(0.08), lineWidth: 1)
-                )
-                .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+            if showsIcon {
+                Image("settingIcon")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.appTextPrimary.opacity(0.08), lineWidth: 1)
+                    )
+                    .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+            }
 
             VStack(spacing: 6) {
                 Text(title)
@@ -119,7 +122,7 @@ struct AuthHeader: View {
 }
 
 struct AuthField<Content: View>: View {
-    let icon: String
+    var icon: String? = nil
     let title: String
     let focused: Bool
     @ViewBuilder var content: Content
@@ -131,10 +134,12 @@ struct AuthField<Content: View>: View {
                 .foregroundStyle(Color.appTextPrimary)
 
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 17))
-                    .foregroundStyle(focused ? Color.appSecondary : Color.appTextSecondary)
-                    .frame(width: 22)
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 17))
+                        .foregroundStyle(focused ? Color.appSecondary : Color.appTextSecondary)
+                        .frame(width: 22)
+                }
                 content
                     .font(.system(size: 17))
                     .foregroundStyle(Color.appTextPrimary)
