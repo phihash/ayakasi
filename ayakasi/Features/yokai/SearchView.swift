@@ -137,7 +137,7 @@ struct SearchView: View {
 
     private var commentsLink: some View {
         NavigationLink(value: CatalogRoute.comments) {
-            Label("最近のコメント", systemImage: "bubble.left.and.bubble.right")
+            Text("最近のコメント")
                 .appFont(.subheadline)
                 .frame(minHeight: 44)
         }

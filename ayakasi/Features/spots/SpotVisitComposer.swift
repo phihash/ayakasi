@@ -74,7 +74,7 @@ private struct SpotVisitComposer: View {
             HStack {
                 let place = selectedIndex.map { context.spots[$0].spotName }
                 if context.spots.count == 1 {
-                    Label(place ?? "", systemImage: "mappin.and.ellipse")
+                    Text(place ?? "")
                 } else {
                     Menu {
                         ForEach(context.spots.indices, id: \.self) { i in
@@ -83,7 +83,7 @@ private struct SpotVisitComposer: View {
                         }
                     } label: {
                         HStack(spacing: 5) {
-                            Label(place ?? "訪問先を選ぶ", systemImage: "mappin.and.ellipse")
+                            Text(place ?? "訪問先を選ぶ")
                             Image(systemName: "chevron.down")
                         }
                     }

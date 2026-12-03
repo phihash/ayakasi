@@ -191,13 +191,9 @@ struct NeoDetail: View {
         }
     }
 
-    private func sectionHeader(_ title: String, systemImage: String) -> some View {
-        sectionHeader(title) { Image(systemName: systemImage) }
-    }
-
-    private func sectionHeader(_ title: String, @ViewBuilder icon: () -> some View) -> some View {
+    private func sectionHeader(_ title: String, systemImage: String? = nil) -> some View {
         HStack {
-            icon()
+            if let systemImage { Image(systemName: systemImage) }
             Text(title)
                 .appFont(.title3)
                 .fontWeight(.bold)
@@ -292,7 +288,7 @@ struct NeoDetail: View {
                             }
 
                             if let relatedSpots = yokai.relatedSpots, !relatedSpots.isEmpty {
-                                sectionHeader("ゆかりの地", systemImage: "mappin.and.ellipse")
+                                sectionHeader("ゆかりの地")
                                 // 1件だけのときに横スクロールにしないのは、右が空いて途切れて見えるため
                                 if relatedSpots.count == 1, let spot = relatedSpots.first {
                                     spotCard(spot)
@@ -353,13 +349,7 @@ struct NeoDetail: View {
                         }
                     
                         // コメント(タブに分けると気づかれにくいので、情報の下に続けて出す)
-                        sectionHeader("コメント") {
-                            Image("forum")
-                                .renderingMode(.template)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 22, height: 22)
-                        }
+                        sectionHeader("コメント")
 
                         CommentListView(comments: commentVM.yokaiComments[yokai.documentId] ?? []) {
                             await commentVM.fetchYokaiComments(yokaiId: yokai.documentId)
