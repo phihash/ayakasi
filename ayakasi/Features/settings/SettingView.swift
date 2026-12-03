@@ -74,7 +74,10 @@ struct SettingView: View {
                             Analytics.trackScreenView(screenName: "匿名で問い合わせ")
                         })
 
-                    NavigationLink(destination: MessageUI(messages: messages)) {
+                    NavigationLink {
+                        MessageUI(messages: messages)
+                            .onAppear { Analytics.trackScreenView(screenName: "みなさんの声") }
+                    } label: {
                         HStack {
                             Text("みなさんの声")
                                 .appFont(.subheadline)
@@ -94,11 +97,9 @@ struct SettingView: View {
                                 .foregroundColor(.secondary)
                         }
                         .padding(.vertical, 12)
+                        .contentShape(Rectangle())
                     }
                     .foregroundStyle(.primary)
-                    .simultaneousGesture(TapGesture().onEnded {
-                        Analytics.trackScreenView(screenName: "みなさんの声")
-                    })
 
                     SettingRowLink(title: "プライバシーポリシー", destination: LegalDocumentView(document: .privacy))
 

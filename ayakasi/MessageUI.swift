@@ -50,65 +50,63 @@ struct MessageUI: View {
     let messages: [Message]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                Text("公開OKのご意見のみ掲載しています")
+        ScrollView {
+            Text("公開OKのご意見のみ掲載しています")
+                .appFont(.subheadline)
+                .foregroundColor(.secondary)
+                .padding(.vertical, 8)
+                .padding(.horizontal, 16)
+
+            if messages.isEmpty {
+                Text("読み込めませんでした。通信状況を確認してください")
                     .appFont(.subheadline)
                     .foregroundColor(.secondary)
-                    .padding(.vertical, 8)
-                    .padding(.horizontal, 16)
+                    .padding(.top, 40)
+            }
 
-                if messages.isEmpty {
-                    Text("読み込めませんでした。通信状況を確認してください")
-                        .appFont(.subheadline)
-                        .foregroundColor(.secondary)
-                        .padding(.top, 40)
-                }
+            VStack(spacing: 12) {
+                ForEach(messages) { message in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(message.content)
+                            .appFont(.body)
+                            .foregroundColor(.primary)
 
-                VStack(spacing: 12) {
-                    ForEach(messages) { message in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(message.content)
-                                .appFont(.body)
-                                .foregroundColor(.primary)
+                        if let note = message.note {
+                            Text(note)
+                                .appFont(.subheadline)
+                                .foregroundColor(.secondary)
+                                .padding(.top, 2)
+                        }
 
-                            if let note = message.note {
-                                Text(note)
-                                    .appFont(.subheadline)
-                                    .foregroundColor(.secondary)
-                                    .padding(.top, 2)
-                            }
-
-                            HStack {
-                                Text(message.yearMonth)
+                        HStack {
+                            Text(message.yearMonth)
+                                .appFont(.caption)
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            switch message.status {
+                            case .handled:
+                                Label("対応済み", systemImage: "checkmark.circle.fill")
                                     .appFont(.caption)
-                                    .foregroundColor(.secondary)
-                                Spacer()
-                                switch message.status {
-                                case .handled:
-                                    Label("対応済み", systemImage: "checkmark.circle.fill")
-                                        .appFont(.caption)
-                                        .foregroundColor(.green)
-                                case .inProgress:
-                                    Label("対応中", systemImage: "clock.fill")
-                                        .appFont(.caption)
-                                        .foregroundColor(.orange)
-                                case .pending:
-                                    EmptyView()
-                                }
+                                    .foregroundColor(.green)
+                            case .inProgress:
+                                Label("対応中", systemImage: "clock.fill")
+                                    .appFont(.caption)
+                                    .foregroundColor(.orange)
+                            case .pending:
+                                EmptyView()
                             }
                         }
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(12)
                     }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(12)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
             }
-            .navigationTitle("みなさんの声")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
         }
+        .navigationTitle("みなさんの声")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
