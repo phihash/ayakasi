@@ -7,6 +7,8 @@ struct SettingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var iconPlayCount = 0
+    @State private var showRegistration = false
+    @State private var showLogin = false
     @State private var showLogoutAlert = false
     @State private var showDeleteAccountAlert = false
     @State private var showClearCacheAlert = false
@@ -109,9 +111,19 @@ struct SettingView: View {
                         .padding(.vertical, 12)
 
                     if authVM.authStatus != .authenticated {
-                        SettingRowLink(title: "新規登録", destination: RegisterView())
+                        Button {
+                            showRegistration = true
+                        } label: {
+                            SettingLinkLabel(title: "新規登録")
+                        }
+                        .foregroundStyle(.primary)
 
-                        SettingRowLink(title: "ログイン", destination: LoginView())
+                        Button {
+                            showLogin = true
+                        } label: {
+                            SettingLinkLabel(title: "ログイン")
+                        }
+                        .foregroundStyle(.primary)
                     }
 
                     if authVM.authStatus == .authenticated {
@@ -183,6 +195,17 @@ struct SettingView: View {
         .task { messages = await Message.fetchAll() }
         .onReceive(NotificationCenter.default.publisher(for: .appIconDidChange)) { _ in
             currentAppIconName = UIApplication.shared.alternateIconName
+        }
+        .sheet(isPresented: $showLogin) { LoginView() }
+        .sheet(isPresented: $showRegistration, onDismiss: {
+            authVM.clearFields()
+            authVM.message = ""
+        }) {
+            NavigationStack {
+                RegisterView()
+            }
+            .presentationDetents([.height(480), .large])
+            .presentationDragIndicator(.visible)
         }
         .alert("ログアウトしますか？", isPresented: $showLogoutAlert) {
             Button("キャンセル", role: .cancel) {}

@@ -25,17 +25,26 @@ struct SettingRowLink<Destination: View>: View {
 
     var body: some View {
         NavigationLink(destination: destination) {
-            HStack {
-                Text(title)
-                    .appFont(.subheadline)
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .appFont(.caption)
-                    .foregroundColor(.secondary)
-            }
-            .padding(.vertical, 12)
+            SettingLinkLabel(title: title)
         }
         .foregroundStyle(.primary)
+    }
+}
+
+struct SettingLinkLabel: View {
+    let title: String
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .appFont(.subheadline)
+            Spacer()
+            Image(systemName: "chevron.right")
+                .appFont(.caption)
+                .foregroundColor(.secondary)
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
 

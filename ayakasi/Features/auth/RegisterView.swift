@@ -5,6 +5,7 @@ struct RegisterView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @FocusState private var focus: Field?
     @State private var selectedDocument: LegalDocument?
+    @State private var fieldsWidth: CGFloat = 0
 
     private enum Field { case email, password, confirm }
 
@@ -18,30 +19,32 @@ struct RegisterView: View {
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 40)
+            .padding(.bottom, 12)
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if authVM.authStatus == .none {
+                AuthSubmitBar(title: "登録", message: authVM.message, isLoading: authVM.isProcessing, action: submit)
+            }
+        }
         .background(Color.appBackground.ignoresSafeArea())
         .animation(.easeOut(duration: 0.2), value: authVM.message)
         .navigationDestination(item: $selectedDocument) { document in
             LegalDocumentView(document: document)
         }
-        .onDisappear {
-            guard selectedDocument == nil else { return }
-            authVM.email = ""
-            authVM.password = ""
-            authVM.message = ""
-        }
         .navigationTitle("新規登録")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("閉じる") { dismiss() }
+            }
+        }
     }
 
     private var form: some View {
-        VStack(spacing: 24) {
-            AuthHeader(title: "妖怪図鑑", subtitle: "メールアドレスで登録", showsIcon: false)
-
+        VStack(spacing: 16) {
             VStack(spacing: 16) {
                 AuthField(title: "メールアドレス", focused: focus == .email) {
                     TextField("mail@example.com", text: $authVM.email)
@@ -53,6 +56,7 @@ struct RegisterView: View {
                         .submitLabel(.next)
                         .onSubmit { focus = .password }
                 }
+                .padding(.trailing, fieldsWidth * 0.1)
 
                 AuthField(title: "パスワード", focused: focus == .password) {
                     SecureField("6文字以上", text: $authVM.password)
@@ -67,20 +71,19 @@ struct RegisterView: View {
                         .textContentType(.newPassword)
                         .focused($focus, equals: .confirm)
                         .submitLabel(.go)
-                        .onSubmit { Task { await authVM.signUp() } }
+                        .onSubmit(submit)
                 }
             }
-
-            AuthMessage(text: authVM.message)
-                .labelStyle(.titleOnly)
-
-            AuthPrimaryButton(title: "登録", isLoading: authVM.isProcessing) {
-                Task { await authVM.signUp() }
-            }
-            .padding(.top, 4)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { fieldsWidth = $0 }
 
             terms
         }
+        .padding(.top, 12)
+    }
+
+    private func submit() {
+        focus = nil
+        Task { await authVM.signUp() }
     }
 
     private var terms: some View {
@@ -95,6 +98,7 @@ struct RegisterView: View {
                 case "privacy": selectedDocument = .privacy
                 default: return .discarded
                 }
+                focus = nil
                 return .handled
             })
             .padding(.top, 4)

@@ -167,13 +167,7 @@ private struct SpotVisitComposer: View {
         .onChange(of: items) { requestId = UUID(); error = nil }
         .task(id: items) { await loadPreviews() }
         .sheet(isPresented: $showLogin) {
-            NavigationStack {
-                LoginView().toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("閉じる") { showLogin = false }
-                    }
-                }
-            }
+            LoginView()
         }
     }
 
