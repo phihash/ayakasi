@@ -99,13 +99,13 @@ class AuthViewModel : ObservableObject{
         confirmPassword = ""
     }
     
-    func signIn() async {
+    func signIn() async -> Bool {
         guard !email.isEmpty && !password.isEmpty else {
             message = "メールアドレスとパスワードを入力してください"
-            return
+            return false
         }
 
-        guard !isProcessing else { return }
+        guard !isProcessing else { return false }
         isProcessing = true
         defer { isProcessing = false }
 
@@ -116,9 +116,9 @@ class AuthViewModel : ObservableObject{
             if authStatus == .authenticated {
                 message = ""
                 clearFields()
-            } else {
-                message = "メールアドレスの認証が完了していません"
+                return true
             }
+            message = "メールアドレスの認証が完了していません"
         } catch{
             Logger.auth.error("ログインエラー: \(String(describing: error))")
             if let authError = error as NSError? {
@@ -134,6 +134,7 @@ class AuthViewModel : ObservableObject{
                 }
             }
         }
+        return false
     }
     
     func forgotPassword() async {

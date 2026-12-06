@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LoginView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var toast: AppToast
     @EnvironmentObject var authVM: AuthViewModel
     @State private var fieldsWidth: CGFloat = 0
     @State private var showResetConfirm = false
@@ -84,9 +85,9 @@ struct LoginView: View {
     private func submit() {
         focus = nil
         Task {
-            await authVM.signIn()
-            if authVM.authStatus == .authenticated {
+            if await authVM.signIn() {
                 dismiss()
+                toast.show("ログインしました")
             }
         }
     }
