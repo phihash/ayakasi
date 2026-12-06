@@ -211,7 +211,11 @@ struct SettingView: View {
         .alert("ログアウトしますか？", isPresented: $showLogoutAlert) {
             Button("キャンセル", role: .cancel) {}
             Button("ログアウト", role: .destructive) {
-                authVM.signOut()
+                if authVM.signOut() {
+                    toast.show("ログアウトしました")
+                } else {
+                    toast.show("ログアウトできませんでした")
+                }
             }
         } message: {
             Text("ログアウトすると、再度ログインが必要になります。")

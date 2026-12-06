@@ -18,16 +18,29 @@ final class AppToast: ObservableObject {
         window.isUserInteractionEnabled = false
         window.overrideUserInterfaceStyle = anchor.traitCollection.userInterfaceStyle
         let controller = UIHostingController(rootView: ToastBanner(message: message))
-        controller.view.backgroundColor = .clear
+        let banner = controller.view!
+        banner.backgroundColor = .clear
         window.rootViewController = controller
         toastWindow = window
         window.isHidden = false
 
+        banner.alpha = 0
+        banner.transform = UIAccessibility.isReduceMotionEnabled ? .identity : CGAffineTransform(translationX: 0, y: 16)
+        UIView.animate(withDuration: 0.22, delay: 0, options: [.curveEaseOut]) {
+            banner.alpha = 1
+            banner.transform = .identity
+        }
+
         UIAccessibility.post(notification: .announcement, argument: message)
         dismissal = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(5)) } catch { return }
-            self?.toastWindow?.isHidden = true
-            self?.toastWindow = nil
+            UIView.animate(withDuration: 0.18) {
+                banner.alpha = 0
+            } completion: { _ in
+                guard self?.toastWindow?.rootViewController === controller else { return }
+                self?.toastWindow?.isHidden = true
+                self?.toastWindow = nil
+            }
         }
     }
 }
@@ -57,17 +70,21 @@ private struct ToastAnchor: UIViewRepresentable {
 
 private struct ToastBanner: View {
     let message: String
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         Text(message)
             .appFont(.subheadline, weight: .medium)
-            .foregroundStyle(Color.appTextPrimary)
-            .multilineTextAlignment(.center)
+            .foregroundStyle(Color.appBackground)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: 568, minHeight: 48, alignment: .leading)
+            .background(Color.appTextPrimary, in: RoundedRectangle(cornerRadius: 6))
+            .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
             .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(.bottom, verticalSizeClass == .compact ? 48 : 68)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }

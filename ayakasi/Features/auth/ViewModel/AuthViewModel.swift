@@ -228,13 +228,15 @@ class AuthViewModel : ObservableObject{
     }
 
     
-    func signOut() {
-        do{
+    func signOut() -> Bool {
+        do {
             try authService.signOut()
             applyAuthState()
             clearFields()
-        } catch{
+            return true
+        } catch {
             Logger.auth.error("ログアウトエラー: \(String(describing: error))")
+            return false
         }
     }
     
