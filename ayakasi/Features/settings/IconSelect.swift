@@ -48,7 +48,7 @@ struct IconSelect: View {
     @State private var sawSystemAlert = false
     @State private var pendingReaction: AppIcon?
     @State private var playCount: [AppIcon: Int] = [:]
-    @State private var errorToast: (id: UUID, message: String)?
+    @EnvironmentObject private var toast: AppToast
 
     var body: some View {
         List {
@@ -83,24 +83,6 @@ struct IconSelect: View {
         }
         .navigationTitle("アプリアイコン")
         .navigationBarTitleDisplayMode(.inline)
-        .overlay(alignment: .bottom) {
-            if let errorToast {
-                Text(errorToast.message)
-                    .appFont(.subheadline)
-                    .foregroundStyle(Color.appTextPrimary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-                    .padding()
-                    .allowsHitTesting(false)
-                    .task(id: errorToast.id) {
-                        UIAccessibility.post(notification: .announcement, argument: errorToast.message)
-                        try? await Task.sleep(for: .seconds(5))
-                        guard !Task.isCancelled else { return }
-                        self.errorToast = nil
-                    }
-            }
-        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active && (isChanging || pendingReaction != nil) {
                 sawSystemAlert = true
@@ -117,7 +99,6 @@ struct IconSelect: View {
         }
         .onDisappear {
             pendingReaction = nil
-            errorToast = nil
         }
         .onAppear {
             selectedIconName = UIApplication.shared.alternateIconName
@@ -126,12 +107,11 @@ struct IconSelect: View {
 
     private func changeIcon(to icon: AppIcon) {
         guard UIApplication.shared.supportsAlternateIcons else {
-            errorToast = (UUID(), "この端末ではアプリアイコンの変更に対応していません。")
+            toast.show("この端末ではアプリアイコンの変更に対応していません。")
             return
         }
 
         guard !isChanging, selectedIconName != icon.alternateIconName else { return }
-        errorToast = nil
         pendingReaction = nil
         sawSystemAlert = false
         isChanging = true
@@ -139,7 +119,7 @@ struct IconSelect: View {
             DispatchQueue.main.async {
                 isChanging = false
                 if let error {
-                    errorToast = (UUID(), "アイコンを変更できませんでした。\n" + error.localizedDescription)
+                    toast.show("アイコンを変更できませんでした。\n" + error.localizedDescription)
                     return
                 }
 

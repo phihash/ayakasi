@@ -3,6 +3,7 @@ import Kingfisher
 import UIKit
 
 struct SettingView: View {
+    @EnvironmentObject private var toast: AppToast
     @EnvironmentObject var authVM : AuthViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -220,9 +221,11 @@ struct SettingView: View {
             Button("キャンセル", role: .cancel) { deletePassword = "" }
             Button("削除", role: .destructive) {
                 Task {
-                    await authVM.deleteAccount(password: deletePassword)
+                    let deleted = await authVM.deleteAccount(password: deletePassword)
                     deletePassword = ""
-                    if authVM.deleteErrorMessage != nil {
+                    if deleted {
+                        toast.show("アカウントを削除しました")
+                    } else if authVM.deleteErrorMessage != nil {
                         showDeleteError = true
                     }
                 }

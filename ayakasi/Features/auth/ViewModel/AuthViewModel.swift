@@ -197,14 +197,14 @@ class AuthViewModel : ObservableObject{
         }
     }
 
-    func deleteAccount(password: String) async {
+    func deleteAccount(password: String) async -> Bool {
         deleteErrorMessage = nil
         guard !password.isEmpty else {
             deleteErrorMessage = "パスワードを入力してください"
-            return
+            return false
         }
 
-        guard !isProcessing else { return }
+        guard !isProcessing else { return false }
         isProcessing = true
         defer { isProcessing = false }
 
@@ -212,6 +212,7 @@ class AuthViewModel : ObservableObject{
             try await authService.deleteUser(password: password)
             applyAuthState()
             clearFields()
+            return true
         } catch {
             Logger.auth.error("アカウント削除失敗: \(String(describing: error))")
             switch (error as NSError).code {
@@ -222,6 +223,7 @@ class AuthViewModel : ObservableObject{
             default:
                 deleteErrorMessage = "アカウントの削除に失敗しました。時間をおいて再度お試しください。"
             }
+            return false
         }
     }
 

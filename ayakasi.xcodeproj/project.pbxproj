@@ -56,6 +56,7 @@
 		B10000020000000000000001 /* YokaiShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* YokaiShareCard.swift */; };
 		C1A0A0010000000000000001 /* AVIFWarmup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0A0010000000000000002 /* AVIFWarmup.swift */; };
 		C1A0A0010000000000000003 /* AppFont.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0A0010000000000000004 /* AppFont.swift */; };
+		C1A0A0170000000000000003 /* AppToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A0A0170000000000000004 /* AppToast.swift */; };
 		C20000010000000000000001 /* YokaiStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000010000000000000101 /* YokaiStore.swift */; };
 		C3000001000000000000000B /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001000000000000000A /* CommunityView.swift */; };
 		C3000001000000000000000D /* ImageBenchmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001000000000000000C /* ImageBenchmarkView.swift */; };
@@ -110,6 +111,7 @@
 		B10000010000000000000007 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
 		C1A0A0010000000000000002 /* AVIFWarmup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AVIFWarmup.swift; sourceTree = "<group>"; };
 		C1A0A0010000000000000004 /* AppFont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFont.swift; sourceTree = "<group>"; };
+		C1A0A0170000000000000004 /* AppToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppToast.swift; sourceTree = "<group>"; };
 		C20000010000000000000101 /* YokaiStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YokaiStore.swift; sourceTree = "<group>"; };
 		C3000001000000000000000A /* CommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityView.swift; sourceTree = "<group>"; };
 		C3000001000000000000000C /* ImageBenchmarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageBenchmarkView.swift; sourceTree = "<group>"; };
@@ -339,6 +341,7 @@
 				A9C60B212FE2CE84003AC316 /* Analytics.swift */,
 				C1A0A0010000000000000002 /* AVIFWarmup.swift */,
 				C1A0A0010000000000000004 /* AppFont.swift */,
+				C1A0A0170000000000000004 /* AppToast.swift */,
 				B10000010000000000000007 /* Log.swift */,
 				A9B08E252EEEF52B00592CB5 /* SafariView.swift */,
 				A9B08E262EEEF52B00592CB5 /* WebView.swift */,
@@ -512,6 +515,7 @@
 				A9C60B222FE2CE84003AC316 /* Analytics.swift in Sources */,
 				C1A0A0010000000000000001 /* AVIFWarmup.swift in Sources */,
 				C1A0A0010000000000000003 /* AppFont.swift in Sources */,
+				C1A0A0170000000000000003 /* AppToast.swift in Sources */,
 				A9B08DE72EE72BC300592CB5 /* SearchView.swift in Sources */,
 				A9B08DE82EE72BC300592CB5 /* ayakasiApp.swift in Sources */,
 				A9B08DE92EE72BC300592CB5 /* Container.swift in Sources */,
