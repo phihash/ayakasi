@@ -36,11 +36,6 @@ struct RegisterView: View {
         }
         .navigationTitle("新規登録")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("閉じる") { dismiss() }
-            }
-        }
     }
 
     private var form: some View {

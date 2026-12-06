@@ -14,11 +14,6 @@ struct LoginView: View {
             form
                 .navigationTitle("ログイン")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("閉じる") { dismiss() }
-                    }
-                }
         }
         .presentationDetents([.height(360), .large])
         .presentationDragIndicator(.visible)
