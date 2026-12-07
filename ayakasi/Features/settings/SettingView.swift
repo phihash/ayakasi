@@ -2,7 +2,65 @@ import SwiftUI
 import Kingfisher
 import UIKit
 
+enum SettingsOrigin: String {
+    case catalog = "図鑑"
+    case events = "イベント・ニュース"
+    case bookmarks = "ブックマーク"
+}
+
+extension View {
+    func settingsNavigation(from origin: SettingsOrigin) -> some View {
+        self
+            .navigationTitle(origin.rawValue)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: origin) {
+                        Label("設定", systemImage: "gearshape")
+                    }
+                }
+            }
+            .navigationDestination(for: SettingsOrigin.self) { source in
+                SettingView(origin: source)
+                    .onAppear { Analytics.trackScreenView(screenName: "設定") }
+            }
+    }
+}
+
+// 画面名を表示するため標準の戻るボタンを隠しても、この画面では左端スワイプを使えるようにする。
+private struct SettingsSwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController {
+        private weak var popGesture: UIGestureRecognizer?
+        private weak var previousDelegate: UIGestureRecognizerDelegate?
+        private var wasEnabled = false
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard popGesture == nil, let navigationController, navigationController.viewControllers.count > 1,
+                  let gesture = navigationController.interactivePopGestureRecognizer else { return }
+            popGesture = gesture
+            previousDelegate = gesture.delegate
+            wasEnabled = gesture.isEnabled
+            gesture.delegate = nil
+            gesture.isEnabled = true
+        }
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            guard let gesture = popGesture else { return }
+            gesture.delegate = previousDelegate
+            gesture.isEnabled = wasEnabled
+            popGesture = nil
+        }
+    }
+}
+
 struct SettingView: View {
+    let origin: SettingsOrigin
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var toast: AppToast
     @EnvironmentObject var authVM : AuthViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -189,6 +247,14 @@ struct SettingView: View {
             .padding(.bottom, 20)
         }
         .navigationTitle("設定")
+        .navigationBarBackButtonHidden()
+        .background { SettingsSwipeBack() }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(origin.rawValue) { dismiss() }
+                    .accessibilityHint("\(origin.rawValue)に戻ります")
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             currentAppIconName = UIApplication.shared.alternateIconName
@@ -291,21 +357,21 @@ struct ChangePasswordView: View {
                 .padding(.top, 8)
 
             VStack(spacing: 16) {
-                AuthField(icon: "lock", title: "現在のパスワード", focused: focus == .current) {
+                AuthField(icon: "lock", title: "現在のパスワード", focused: focus == .current, clearableText: $current) {
                     SecureField("現在のパスワード", text: $current)
                         .textContentType(.password)
                         .focused($focus, equals: .current)
                         .submitLabel(.next)
                         .onSubmit { focus = .new }
                 }
-                AuthField(icon: "lock.rotation", title: "新しいパスワード", focused: focus == .new) {
+                AuthField(icon: "lock.rotation", title: "新しいパスワード", focused: focus == .new, clearableText: $newPassword) {
                     SecureField("6文字以上", text: $newPassword)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .new)
                         .submitLabel(.next)
                         .onSubmit { focus = .confirm }
                 }
-                AuthField(icon: "lock.rotation", title: "新しいパスワード（確認）", focused: focus == .confirm) {
+                AuthField(icon: "lock.rotation", title: "新しいパスワード（確認）", focused: focus == .confirm, clearableText: $confirm) {
                     SecureField("もう一度入力", text: $confirm)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .confirm)

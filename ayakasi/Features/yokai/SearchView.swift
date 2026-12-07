@@ -1,7 +1,6 @@
 import SwiftUI
 
 enum CatalogRoute: Hashable {
-    case settings
     case comments
     case detail(Ayakasi, source: String)
 }
@@ -53,8 +52,7 @@ struct SearchView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.appBackground)
-            .navigationTitle("図鑑")
-            .navigationBarTitleDisplayMode(.inline)
+            .settingsNavigation(from: .catalog)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "妖怪名・地域で検索")
             .onSubmit(of: .search) { trackSearchIfNeeded(trimmedSearchText) }
@@ -65,18 +63,8 @@ struct SearchView: View {
                     lastTrackedKeyword = ""
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: CatalogRoute.settings) {
-                        Label("設定", systemImage: "gearshape")
-                    }
-                }
-            }
             .navigationDestination(for: CatalogRoute.self) { route in
                 switch route {
-                case .settings:
-                    SettingView()
-                        .onAppear { Analytics.trackScreenView(screenName: "設定") }
                 case .comments:
                     CommunityView()
                         .onAppear { Analytics.trackScreenView(screenName: "コメント") }

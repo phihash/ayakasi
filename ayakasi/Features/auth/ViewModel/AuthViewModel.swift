@@ -137,26 +137,26 @@ class AuthViewModel : ObservableObject{
         return false
     }
     
-    func forgotPassword() async {
-        guard !email.isEmpty else {
-            message = "メールアドレスを入力してください"
-            return
-        }
-
-        guard !isProcessing else { return }
+    func sendPasswordReset(to address: String) async -> String? {
+        guard !isProcessing else { return "処理中です。少し待ってからもう一度お試しください。" }
         isProcessing = true
         defer { isProcessing = false }
 
         do {
-            try await authService.resetPassword(email: email)
-            message = "パスワード再設定メールを送信しました"
+            try await authService.resetPassword(email: address)
+            return nil
         } catch {
             Logger.auth.error("パスワード再設定エラー: \(String(describing: error))")
-            if let authError = error as NSError?, authError.code == 17008 {
-                message = "メールアドレスの形式が正しくありません"
-            } else {
-                // ユーザー不在でもメール有無を秘匿するため成功扱い
-                message = "パスワード再設定メールを送信しました"
+            switch (error as NSError).code {
+            case 17011:
+                // 登録の有無を明かさないよう、未登録でも同じ完了画面を表示する。
+                return nil
+            case 17008:
+                return "メールアドレスの形式が正しくありません"
+            case 17020:
+                return "通信できませんでした。接続を確認してもう一度お試しください。"
+            default:
+                return "再設定メールを送れませんでした。時間をおいてもう一度お試しください。"
             }
         }
     }
@@ -243,6 +243,10 @@ class AuthViewModel : ObservableObject{
     
     // メール認証状態を再チェック
     func checkEmailVerification() async {
+        guard authStatus == .waitingVerification, !isProcessing else { return }
+        isProcessing = true
+        defer { isProcessing = false }
+
         do {
             try await authService.reloadUser()
             applyAuthState()

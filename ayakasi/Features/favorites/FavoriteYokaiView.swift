@@ -33,8 +33,7 @@ struct FavoriteYokaiView: View {
             }
         }
         .background(Color.appBackground)
-        .navigationTitle("ブックマーク")
-        .navigationBarTitleDisplayMode(.inline)
+        .settingsNavigation(from: .bookmarks)
         .navigationDestination(item: $selectedYokai) { yokai in
             NeoDetail(yokai: yokai, source: "bookmark")
         }

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var toast: AppToast
     @EnvironmentObject var authVM: AuthViewModel
     @FocusState private var focus: Field?
     @State private var selectedDocument: LegalDocument?
@@ -34,6 +36,17 @@ struct RegisterView: View {
         .navigationDestination(item: $selectedDocument) { document in
             LegalDocumentView(document: document)
         }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active && authVM.authStatus == .waitingVerification {
+                Task { await authVM.checkEmailVerification() }
+            }
+        }
+        .onChange(of: authVM.authStatus) { previous, current in
+            if previous == .waitingVerification && current == .authenticated {
+                dismiss()
+                toast.show("登録が完了しました")
+            }
+        }
         .navigationTitle("新規登録")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -53,7 +66,7 @@ struct RegisterView: View {
                 }
                 .padding(.trailing, fieldsWidth * 0.1)
 
-                AuthField(title: "パスワード", focused: focus == .password) {
+                AuthField(title: "パスワード", focused: focus == .password, clearableText: $authVM.password) {
                     SecureField("6文字以上", text: $authVM.password)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .password)
@@ -61,7 +74,7 @@ struct RegisterView: View {
                         .onSubmit { focus = .confirm }
                 }
 
-                AuthField(title: "パスワード（確認）", focused: focus == .confirm) {
+                AuthField(title: "パスワード（確認）", focused: focus == .confirm, clearableText: $authVM.confirmPassword) {
                     SecureField("もう一度入力", text: $authVM.confirmPassword)
                         .textContentType(.newPassword)
                         .focused($focus, equals: .confirm)
@@ -120,10 +133,7 @@ struct RegisterView: View {
             .padding(.top, 48)
 
             AuthPrimaryButton(title: "メールを確認した", isLoading: authVM.isProcessing) {
-                Task {
-                    await authVM.checkEmailVerification()
-                    if authVM.authStatus == .authenticated { dismiss() }
-                }
+                Task { await authVM.checkEmailVerification() }
             }
             .padding(.top, 8)
 

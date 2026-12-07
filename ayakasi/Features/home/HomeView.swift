@@ -159,8 +159,7 @@ struct HomeView: View {
             }
             .background(Color.appBackground)
             
-            .navigationTitle("イベント・ニュース")
-            .navigationBarTitleDisplayMode(.inline)
+            .settingsNavigation(from: .events)
             .task {
                 await loadEvents()
             }
