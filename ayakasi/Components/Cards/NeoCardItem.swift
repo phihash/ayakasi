@@ -5,6 +5,7 @@ struct NeoCardItem: View {
     let item: Ayakasi
     let onTap: () -> Void
     @EnvironmentObject var favoriteService: FavoriteService
+    @EnvironmentObject private var toast: AppToast
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -64,6 +65,9 @@ struct NeoCardItem: View {
                 Button {
                     let isAddingFavorite = !favoriteService.isFavoriteYokai(item.documentId)
                     favoriteService.toggleFavoriteYokai(item.documentId)
+                    if isAddingFavorite {
+                        toast.show("\(item.name)をブックマークに追加しました")
+                    }
                     Analytics.trackFavoriteToggled(
                         yokaiName: item.name,
                         documentId: item.documentId,

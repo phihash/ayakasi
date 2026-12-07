@@ -251,8 +251,19 @@ struct SettingView: View {
         .background { SettingsSwipeBack() }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button(origin.rawValue) { dismiss() }
-                    .accessibilityHint("\(origin.rawValue)に戻ります")
+                Button {
+                    dismiss()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chevron.backward")
+                            .accessibilityHidden(true)
+                        Text(origin.rawValue)
+                    }
+                    .appFont(.subheadline, weight: .medium)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityHint("\(origin.rawValue)に戻ります")
             }
         }
         .navigationBarTitleDisplayMode(.inline)
