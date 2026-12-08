@@ -7,7 +7,9 @@ final class AppToast: ObservableObject {
     private var toastWindow: UIWindow?
     private var dismissal: Task<Void, Never>?
 
-    func show(_ message: String) {
+    enum Position { case top, bottom }
+
+    func show(_ message: String, position: Position = .bottom) {
         guard let anchor, let scene = anchor.window?.windowScene else { return }
         dismissal?.cancel()
 
@@ -17,7 +19,7 @@ final class AppToast: ObservableObject {
         window.backgroundColor = .clear
         window.isUserInteractionEnabled = false
         window.overrideUserInterfaceStyle = anchor.traitCollection.userInterfaceStyle
-        let controller = UIHostingController(rootView: ToastBanner(message: message))
+        let controller = UIHostingController(rootView: ToastBanner(message: message, position: position))
         let banner = controller.view!
         banner.backgroundColor = .clear
         window.rootViewController = controller
@@ -25,7 +27,7 @@ final class AppToast: ObservableObject {
         window.isHidden = false
 
         banner.alpha = 0
-        banner.transform = UIAccessibility.isReduceMotionEnabled ? .identity : CGAffineTransform(translationX: 0, y: 16)
+        banner.transform = UIAccessibility.isReduceMotionEnabled ? .identity : CGAffineTransform(translationX: 0, y: position == .top ? -16 : 16)
         UIView.animate(withDuration: 0.22, delay: 0, options: [.curveEaseOut]) {
             banner.alpha = 1
             banner.transform = .identity
@@ -70,7 +72,10 @@ private struct ToastAnchor: UIViewRepresentable {
 
 private struct ToastBanner: View {
     let message: String
+    let position: AppToast.Position
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var bottomInset: CGFloat { verticalSizeClass == .compact ? 48 : 68 }
 
     var body: some View {
         Text(message)
@@ -84,7 +89,8 @@ private struct ToastBanner: View {
             .background(Color.appTextPrimary, in: RoundedRectangle(cornerRadius: 6))
             .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
             .padding(.horizontal, 16)
-            .padding(.bottom, verticalSizeClass == .compact ? 48 : 68)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .padding(.top, position == .top ? 8 : 0)
+            .padding(.bottom, position == .bottom ? bottomInset : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: position == .top ? .top : .bottom)
     }
 }

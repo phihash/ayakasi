@@ -277,7 +277,6 @@ struct SettingView: View {
         .sheet(isPresented: $showLogin) { LoginView() }
         .sheet(isPresented: $showRegistration, onDismiss: {
             authVM.clearFields()
-            authVM.message = ""
         }) {
             NavigationStack {
                 RegisterView()

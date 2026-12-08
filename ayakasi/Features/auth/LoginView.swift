@@ -23,7 +23,6 @@ struct LoginView: View {
         .presentationDragIndicator(.visible)
         .onDisappear {
             authVM.clearFields()
-            authVM.message = ""
         }
     }
 
@@ -69,16 +68,17 @@ struct LoginView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            AuthSubmitBar(title: "ログイン", message: authVM.message, isLoading: authVM.isProcessing, action: submit)
+            AuthSubmitBar(title: "ログイン", isLoading: authVM.isProcessing, action: submit)
         }
         .background(Color.appBackground.ignoresSafeArea())
-        .animation(.easeOut(duration: 0.2), value: authVM.message)
     }
 
     private func submit() {
         focus = nil
         Task {
-            if await authVM.signIn() {
+            if let error = await authVM.signIn() {
+                toast.show(error, position: .top)
+            } else {
                 dismiss()
                 toast.show("ログインしました")
             }
@@ -91,7 +91,7 @@ private struct PasswordResetView: View {
     @EnvironmentObject private var authVM: AuthViewModel
     @State private var email: String
     @State private var sentTo: String?
-    @State private var errorMessage = ""
+    @EnvironmentObject private var toast: AppToast
     @FocusState private var editing: Bool
 
     init(initialEmail: String) {
@@ -132,9 +132,9 @@ private struct PasswordResetView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if sentTo == nil {
-                AuthSubmitBar(title: "再設定メールを送る", message: errorMessage, isLoading: authVM.isProcessing, action: send)
+                AuthSubmitBar(title: "再設定メールを送る", isLoading: authVM.isProcessing, action: send)
             } else {
-                AuthSubmitBar(title: "ログインに戻る", message: "", isLoading: false) { dismiss() }
+                AuthSubmitBar(title: "ログインに戻る", isLoading: false) { dismiss() }
             }
         }
         .background(Color.appBackground.ignoresSafeArea())
@@ -146,15 +146,14 @@ private struct PasswordResetView: View {
         guard !authVM.isProcessing else { return }
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !address.isEmpty else {
-            errorMessage = "メールアドレスを入力してください"
+            toast.show("メールアドレスを入力してください", position: .top)
             editing = true
             return
         }
         editing = false
-        errorMessage = ""
         Task {
             if let error = await authVM.sendPasswordReset(to: address) {
-                errorMessage = error
+                toast.show(error, position: .top)
             } else {
                 sentTo = address
             }
@@ -166,21 +165,16 @@ private struct PasswordResetView: View {
 
 struct AuthSubmitBar: View {
     let title: String
-    let message: String
     let isLoading: Bool
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            AuthMessage(text: message)
-                .labelStyle(.titleOnly)
-            AuthPrimaryButton(title: title, isLoading: isLoading, action: action)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 8)
-        .frame(maxWidth: 480)
-        .frame(maxWidth: .infinity)
-        .background(Color.appBackground)
+        AuthPrimaryButton(title: title, isLoading: isLoading, action: action)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 8)
+            .frame(maxWidth: 480)
+            .frame(maxWidth: .infinity)
+            .background(Color.appBackground)
     }
 }
 

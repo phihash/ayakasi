@@ -18,7 +18,6 @@ class AuthViewModel : ObservableObject{
     @Published var email = ""
     @Published var password = ""
     @Published var confirmPassword = ""
-    @Published var message = ""
     @Published var deleteErrorMessage: String?
     @Published var isProcessing = false
 
@@ -49,94 +48,71 @@ class AuthViewModel : ObservableObject{
         authStatus = user.isEmailVerified ? .authenticated : .waitingVerification
     }
     
-    func signUp() async {
+    func signUp() async -> String? {
         guard !email.isEmpty && !password.isEmpty && !confirmPassword.isEmpty else {
-            message = "全ての項目を入力してください"
-            return
+            return "全ての項目を入力してください"
         }
-
-        // パスワード一致チェック
         guard password == confirmPassword else {
-            message = "パスワードが一致しません"
-            return
+            return "パスワードが一致しません"
         }
-
-        // パスワードの長さチェック（Firebaseは6文字以上必要）
         guard password.count >= 6 else {
-            message = "パスワードは6文字以上で入力してください"
-            return
+            return "パスワードは6文字以上で入力してください"
         }
 
-        guard !isProcessing else { return }
+        guard !isProcessing else { return nil }
         isProcessing = true
         defer { isProcessing = false }
 
-        do{
+        do {
             try await authService.signUpWithEmailVerification(email: email, password: password)
             applyAuthState()
             clearFields()
-            message = "認証メールを送信しました"
-        } catch{
+            return nil
+        } catch {
             Logger.auth.error("登録エラー: \(String(describing: error))")
-            if let authError = error as NSError? {
-                switch authError.code {
-                case 17007: // ERROR_EMAIL_ALREADY_IN_USE
-                    message = "このメールアドレスは既に登録されています"
-                case 17008: // ERROR_INVALID_EMAIL
-                    message = "メールアドレスの形式が正しくありません"
-                case 17026: // ERROR_WEAK_PASSWORD
-                    message = "パスワードが弱すぎます"
-                default:
-                    message = "登録エラーが発生しました"
-                }
+            switch (error as NSError).code {
+            case 17007: return "このメールアドレスは既に登録されています"
+            case 17008: return "メールアドレスの形式が正しくありません"
+            case 17026: return "パスワードが弱すぎます"
+            case 17020: return "通信できませんでした。接続を確認してもう一度お試しください。"
+            default: return "登録エラーが発生しました"
             }
         }
     }
-    
+
     func clearFields(){
         email = ""
         password = ""
         confirmPassword = ""
     }
     
-    func signIn() async -> Bool {
+    func signIn() async -> String? {
         guard !email.isEmpty && !password.isEmpty else {
-            message = "メールアドレスとパスワードを入力してください"
-            return false
+            return "メールアドレスとパスワードを入力してください"
         }
-
-        guard !isProcessing else { return false }
+        guard !isProcessing else { return "処理中です。少し待ってからもう一度お試しください。" }
         isProcessing = true
         defer { isProcessing = false }
 
-        do{
+        do {
             try await authService.signIn(email: email, password: password)
             applyAuthState()
-            
-            if authStatus == .authenticated {
-                message = ""
-                clearFields()
-                return true
+            guard authStatus == .authenticated else {
+                return "メールアドレスの認証が完了していません"
             }
-            message = "メールアドレスの認証が完了していません"
-        } catch{
+            clearFields()
+            return nil
+        } catch {
             Logger.auth.error("ログインエラー: \(String(describing: error))")
-            if let authError = error as NSError? {
-                switch authError.code {
-                case 17009: // ERROR_USER_NOT_FOUND
-                    message = "このメールアドレスは登録されていません"
-                case 17011: // ERROR_WRONG_PASSWORD
-                    message = "パスワードが間違っています"
-                case 17008: // ERROR_INVALID_EMAIL
-                    message = "メールアドレスの形式が正しくありません"
-                default:
-                    message = "ログインエラーが発生しました"
-                }
+            switch (error as NSError).code {
+            case 17004, 17009, 17011: return "メールアドレスまたはパスワードが正しくありません"
+            case 17008: return "メールアドレスの形式が正しくありません"
+            case 17020: return "通信できませんでした。接続を確認してもう一度お試しください。"
+            default: return "ログインエラーが発生しました"
             }
         }
-        return false
     }
-    
+
     func sendPasswordReset(to address: String) async -> String? {
         guard !isProcessing else { return "処理中です。少し待ってからもう一度お試しください。" }
         isProcessing = true
@@ -242,25 +218,33 @@ class AuthViewModel : ObservableObject{
     }
     
     // メール認証状態を再チェック
-    func checkEmailVerification() async {
-        guard authStatus == .waitingVerification, !isProcessing else { return }
+    func checkEmailVerification() async -> String? {
+        guard authStatus == .waitingVerification, !isProcessing else { return nil }
         isProcessing = true
         defer { isProcessing = false }
 
         do {
             try await authService.reloadUser()
             applyAuthState()
+            return nil
         } catch {
             Logger.auth.error("ユーザー情報の更新エラー: \(String(describing: error))")
+            return "メールの認証状態を確認できませんでした。もう一度お試しください。"
         }
     }
     
     // 認証メールの再送信
-    func resendVerificationEmail() async {
+    func resendVerificationEmail() async -> String? {
+        guard !isProcessing else { return nil }
+        isProcessing = true
+        defer { isProcessing = false }
+
         do {
             try await authService.sendEmailVerification()
+            return nil
         } catch {
             Logger.auth.error("メール再送信エラー: \(String(describing: error))")
+            return "認証メールを再送信できませんでした。時間をおいてもう一度お試しください。"
         }
     }
 }

@@ -28,17 +28,16 @@ struct RegisterView: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if authVM.authStatus == .none {
-                AuthSubmitBar(title: "登録", message: authVM.message, isLoading: authVM.isProcessing, action: submit)
+                AuthSubmitBar(title: "登録", isLoading: authVM.isProcessing, action: submit)
             }
         }
         .background(Color.appBackground.ignoresSafeArea())
-        .animation(.easeOut(duration: 0.2), value: authVM.message)
         .navigationDestination(item: $selectedDocument) { document in
             LegalDocumentView(document: document)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active && authVM.authStatus == .waitingVerification {
-                Task { await authVM.checkEmailVerification() }
+                Task { await checkVerification() }
             }
         }
         .onChange(of: authVM.authStatus) { previous, current in
@@ -91,7 +90,20 @@ struct RegisterView: View {
 
     private func submit() {
         focus = nil
-        Task { await authVM.signUp() }
+        Task {
+            if let error = await authVM.signUp() {
+                toast.show(error, position: .top)
+            }
+        }
+    }
+
+    private func checkVerification(userInitiated: Bool = false) async {
+        guard authVM.authStatus == .waitingVerification, !authVM.isProcessing else { return }
+        if let error = await authVM.checkEmailVerification() {
+            toast.show(error, position: .top)
+        } else if userInitiated && authVM.authStatus == .waitingVerification {
+            toast.show("メールアドレスの認証が完了していません", position: .top)
+        }
     }
 
     private var terms: some View {
@@ -133,12 +145,16 @@ struct RegisterView: View {
             .padding(.top, 48)
 
             AuthPrimaryButton(title: "メールを確認した", isLoading: authVM.isProcessing) {
-                Task { await authVM.checkEmailVerification() }
+                Task { await checkVerification(userInitiated: true) }
             }
             .padding(.top, 8)
 
             Button("認証メールを再送信") {
-                Task { await authVM.resendVerificationEmail() }
+                Task {
+                    if let error = await authVM.resendVerificationEmail() {
+                        toast.show(error, position: .top)
+                    }
+                }
             }
             .appFont(.subheadline, weight: .medium)
             .foregroundStyle(Color.appSecondary)
