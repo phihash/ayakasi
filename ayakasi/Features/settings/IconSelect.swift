@@ -107,7 +107,7 @@ struct IconSelect: View {
 
     private func changeIcon(to icon: AppIcon) {
         guard UIApplication.shared.supportsAlternateIcons else {
-            toast.show("この端末ではアプリアイコンの変更に対応していません。")
+            toast.show("この端末ではアプリアイコンの変更に対応していません。", style: .error)
             return
         }
 
@@ -119,7 +119,7 @@ struct IconSelect: View {
             DispatchQueue.main.async {
                 isChanging = false
                 if let error {
-                    toast.show("アイコンを変更できませんでした。\n" + error.localizedDescription)
+                    toast.show("アイコンを変更できませんでした。\n" + error.localizedDescription, style: .error)
                     return
                 }
 

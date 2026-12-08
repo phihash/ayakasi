@@ -290,7 +290,7 @@ struct SettingView: View {
                 if authVM.signOut() {
                     toast.show("ログアウトしました")
                 } else {
-                    toast.show("ログアウトできませんでした")
+                    toast.show("ログアウトできませんでした", style: .error)
                 }
             }
         } message: {

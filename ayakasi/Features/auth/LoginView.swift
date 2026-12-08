@@ -77,7 +77,7 @@ struct LoginView: View {
         focus = nil
         Task {
             if let error = await authVM.signIn() {
-                toast.show(error, position: .top)
+                toast.show(error, position: .top, style: .error)
             } else {
                 dismiss()
                 toast.show("ログインしました")
@@ -146,14 +146,14 @@ private struct PasswordResetView: View {
         guard !authVM.isProcessing else { return }
         let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !address.isEmpty else {
-            toast.show("メールアドレスを入力してください", position: .top)
+            toast.show("メールアドレスを入力してください", position: .top, style: .error)
             editing = true
             return
         }
         editing = false
         Task {
             if let error = await authVM.sendPasswordReset(to: address) {
-                toast.show(error, position: .top)
+                toast.show(error, position: .top, style: .error)
             } else {
                 sentTo = address
             }

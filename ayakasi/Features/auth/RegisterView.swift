@@ -92,7 +92,7 @@ struct RegisterView: View {
         focus = nil
         Task {
             if let error = await authVM.signUp() {
-                toast.show(error, position: .top)
+                toast.show(error, position: .top, style: .error)
             }
         }
     }
@@ -100,9 +100,9 @@ struct RegisterView: View {
     private func checkVerification(userInitiated: Bool = false) async {
         guard authVM.authStatus == .waitingVerification, !authVM.isProcessing else { return }
         if let error = await authVM.checkEmailVerification() {
-            toast.show(error, position: .top)
+            toast.show(error, position: .top, style: .error)
         } else if userInitiated && authVM.authStatus == .waitingVerification {
-            toast.show("メールアドレスの認証が完了していません", position: .top)
+            toast.show("メールアドレスの認証が完了していません", position: .top, style: .error)
         }
     }
 
@@ -152,7 +152,7 @@ struct RegisterView: View {
             Button("認証メールを再送信") {
                 Task {
                     if let error = await authVM.resendVerificationEmail() {
-                        toast.show(error, position: .top)
+                        toast.show(error, position: .top, style: .error)
                     }
                 }
             }

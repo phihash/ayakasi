@@ -8,8 +8,9 @@ final class AppToast: ObservableObject {
     private var dismissal: Task<Void, Never>?
 
     enum Position { case top, bottom }
+    enum Style { case standard, error }
 
-    func show(_ message: String, position: Position = .bottom) {
+    func show(_ message: String, position: Position = .bottom, style: Style = .standard) {
         guard let anchor, let scene = anchor.window?.windowScene else { return }
         dismissal?.cancel()
 
@@ -19,7 +20,7 @@ final class AppToast: ObservableObject {
         window.backgroundColor = .clear
         window.isUserInteractionEnabled = false
         window.overrideUserInterfaceStyle = anchor.traitCollection.userInterfaceStyle
-        let controller = UIHostingController(rootView: ToastBanner(message: message, position: position))
+        let controller = UIHostingController(rootView: ToastBanner(message: message, position: position, style: style))
         let banner = controller.view!
         banner.backgroundColor = .clear
         window.rootViewController = controller
@@ -73,20 +74,27 @@ private struct ToastAnchor: UIViewRepresentable {
 private struct ToastBanner: View {
     let message: String
     let position: AppToast.Position
+    let style: AppToast.Style
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private var bottomInset: CGFloat { verticalSizeClass == .compact ? 48 : 68 }
 
+    private var textColor: Color {
+        guard style == .error else { return .appBackground }
+        return colorScheme == .dark ? .black : .white
+    }
+
     var body: some View {
         Text(message)
             .appFont(.subheadline, weight: .medium)
-            .foregroundStyle(Color.appBackground)
+            .foregroundStyle(textColor)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: 568, minHeight: 48, alignment: .leading)
-            .background(Color.appTextPrimary, in: RoundedRectangle(cornerRadius: 6))
+            .background(style == .error ? Color.appError : Color.appTextPrimary, in: RoundedRectangle(cornerRadius: 6))
             .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
             .padding(.horizontal, 16)
             .padding(.top, position == .top ? 8 : 0)
