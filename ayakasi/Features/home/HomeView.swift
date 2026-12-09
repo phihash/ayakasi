@@ -148,24 +148,23 @@ struct HomeView: View {
 
                 // 中身は横スワイプでも切り替えられる(上のタブとselectionを共有)
                 TabView(selection: $tab) {
-                    VStack(spacing: 0) {
-                        ScrollView {
-                            noticeView
-                            Group {
-                                if isLoadingEvents {
-                                    ProgressView("イベントを取得中です")
-                                } else if eventItems == nil {
-                                    Text("イベントを読み込めませんでした")
-                                } else {
-                                    EventsSection(
-                                        filteredEvents: filteredEvents,
-                                        selectedEventUrl: $selectedEventUrl
-                                    )
-                                }
+                    ScrollView {
+                        noticeView
+                        Group {
+                            if isLoadingEvents {
+                                ProgressView("イベントを取得中です")
+                            } else if eventItems == nil {
+                                Text("イベントを読み込めませんでした")
+                            } else {
+                                EventsSection(
+                                    filteredEvents: filteredEvents,
+                                    selectedEventUrl: $selectedEventUrl
+                                )
                             }
-                            .padding(.top, 8)
                         }
-
+                        .padding(.top, 8)
+                    }
+                    .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
                         BottomFilterMenu(accessibilityName: "イベントの絞り込み",
                                          options: EventFilter.allCases, selection: $eventFilter,
                                          title: \.rawValue)

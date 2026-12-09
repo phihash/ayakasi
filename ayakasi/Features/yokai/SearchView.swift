@@ -9,13 +9,12 @@ struct SearchView: View {
     @Binding var path: NavigationPath
     @State private var searchText = ""
     @State private var lastTrackedKeyword = ""
-    @State private var selectedCategory = YokaiCategories.popularLabel
+    @State private var selectedCategory = "すべて"
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var columns: [GridItem] { NeoCardItem.gridColumns(sizeClass) }
 
-    // よく見られている(デフォ・軽い) → すべて → 妖怪が1体以上いるカテゴリ
     private var availableCategories: [String] {
-        [YokaiCategories.popularLabel, "すべて"] + YokaiCategories.searchCategories
+        ["すべて", YokaiCategories.popularLabel] + YokaiCategories.searchCategories
     }
 
     private var filteredYokai: [Ayakasi] {
@@ -43,16 +42,15 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                ScrollView {
-                    if trimmedSearchText.isEmpty {
-                        catalog
-                    } else {
-                        results
-                    }
+            ScrollView {
+                if trimmedSearchText.isEmpty {
+                    catalog
+                } else {
+                    results
                 }
-                .scrollDismissesKeyboard(.interactively)
-
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
                 if trimmedSearchText.isEmpty {
                     BottomFilterMenu(accessibilityName: "図鑑の絞り込み",
                                      options: availableCategories, selection: $selectedCategory,

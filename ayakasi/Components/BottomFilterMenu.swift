@@ -37,8 +37,7 @@ struct BottomFilterMenu<Option: Hashable>: View {
         .menuOrder(.fixed)
         .accessibilityLabel(accessibilityName)
         .accessibilityValue(title(selection))
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.appBackground)
     }
 }
