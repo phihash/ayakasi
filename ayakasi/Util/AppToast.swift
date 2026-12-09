@@ -39,7 +39,7 @@ final class AppToast: ObservableObject {
 
         UIAccessibility.post(notification: .announcement, argument: message)
         dismissal = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
             self?.dismiss()
         }
     }

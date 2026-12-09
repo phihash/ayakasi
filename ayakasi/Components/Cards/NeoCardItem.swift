@@ -67,6 +67,8 @@ struct NeoCardItem: View {
                     favoriteService.toggleFavoriteYokai(item.documentId)
                     if isAddingFavorite {
                         toast.show("\(item.name)をブックマークに追加しました", position: .top)
+                    } else {
+                        toast.show("\(item.name)のブックマークを解除しました！", position: .top)
                     }
                     Analytics.trackFavoriteToggled(
                         yokaiName: item.name,

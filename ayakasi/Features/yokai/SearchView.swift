@@ -14,17 +14,14 @@ struct SearchView: View {
     private var columns: [GridItem] { NeoCardItem.gridColumns(sizeClass) }
 
     private var availableCategories: [String] {
-        ["すべて", YokaiCategories.popularLabel] + YokaiCategories.searchCategories
+        ["すべて"] + YokaiCategories.searchCategories
     }
 
     private var filteredYokai: [Ayakasi] {
-        if selectedCategory == YokaiCategories.popularLabel {
-            return YokaiCategories.popularYokai
-        } else if selectedCategory == "すべて" {
+        if selectedCategory == "すべて" {
             return ayakasis
-        } else {
-            return ayakasis.filter { $0.categories.contains(selectedCategory) }
         }
+        return ayakasis.filter { $0.categories.contains(selectedCategory) }
     }
 
     private var trimmedSearchText: String {
@@ -92,8 +89,7 @@ struct SearchView: View {
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(filteredYokai, id: \.id) { yokai in
                     NeoCardItem(item: yokai) {
-                        let source = selectedCategory == YokaiCategories.popularLabel ? "popular" : "category"
-                        path.append(CatalogRoute.detail(yokai, source: source))
+                        path.append(CatalogRoute.detail(yokai, source: "category"))
                     }
                 }
             }
