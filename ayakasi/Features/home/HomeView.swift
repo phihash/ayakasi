@@ -10,6 +10,12 @@ private enum HomeTab: String, CaseIterable {
     case news = "ニュース"
 }
 
+private enum EventFilter: String, CaseIterable {
+    case all = "すべて"
+    case ongoing = "開催中だけ"
+    case upcoming = "開催していない"
+}
+
 // ホームのイベント・ニュース切り替え。カードの一覧の上に置くので、下線よりカプセルの方がなじむ
 private struct PillTabBar: View {
     @Binding var selection: HomeTab
@@ -51,7 +57,9 @@ private struct PillTabBar: View {
 
 struct HomeView: View {
     @State private var tab: HomeTab = .events
-    @State private var eventItems: [EventItem] = []
+    @State private var eventFilter: EventFilter = .all
+    @State private var eventItems: [EventItem]?
+    @State private var isLoadingEvents = true
     @State private var selectedEventUrl: URL?
     @State private var noticeItem: NoticeItem?
     @EnvironmentObject private var router: DeepLinkRouter
@@ -81,12 +89,13 @@ struct HomeView: View {
         return true
     }
     
-    // 有効で、まだ終わっていないもの。開催中(画像あり)→開催中(画像なし)→開催前の順
-    // sortでなく段ごとにfilterするのは、Swiftのsortが安定でなく、段の中の開催日順(Workerの並び)が崩れるため
     var filteredEvents: [EventItem] {
-        let shown = eventItems.filter { ($0.isActive ?? false) && !$0.hasEnded }
-        let rank = { (e: EventItem) in !e.hasStarted ? 2 : (e.image == nil ? 1 : 0) }
-        return (0...2).flatMap { r in shown.filter { rank($0) == r } }
+        let shown = (eventItems ?? []).filter { ($0.isActive ?? false) && !$0.hasEnded }
+        let upcoming = shown.filter { !$0.hasStarted }
+        if eventFilter == .upcoming { return upcoming }
+        let ongoing = shown.filter(\.hasStarted)
+        let ordered = ongoing.filter { $0.image != nil } + ongoing.filter { $0.image == nil }
+        return eventFilter == .ongoing ? ordered : ordered + upcoming
     }
     
     var activeNotice: NoticeItem? {
@@ -115,12 +124,13 @@ struct HomeView: View {
         
         await MainActor.run {
             self.eventItems = events
+            self.isLoadingEvents = false
             self.noticeItem = notice
         }
     }
     
-    private func loadEventsData() async -> [EventItem] {
-        guard let url = URL(string: AppConstants.events2DataURL) else { return [] }
+    private func loadEventsData() async -> [EventItem]? {
+        guard let url = URL(string: AppConstants.events2DataURL) else { return nil }
         
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
@@ -128,7 +138,7 @@ struct HomeView: View {
             return events
         } catch {
             Logger.data.error("イベント読み込み失敗: \(String(describing: error))")
-            return []
+            return nil
         }
     }
     var body: some View {
@@ -138,13 +148,27 @@ struct HomeView: View {
 
                 // 中身は横スワイプでも切り替えられる(上のタブとselectionを共有)
                 TabView(selection: $tab) {
-                    ScrollView {
-                        noticeView
-                        EventsSection(
-                            filteredEvents: filteredEvents,
-                            selectedEventUrl: $selectedEventUrl
-                        )
-                        .padding(.top, 8)
+                    VStack(spacing: 0) {
+                        ScrollView {
+                            noticeView
+                            Group {
+                                if isLoadingEvents {
+                                    ProgressView("イベントを取得中です")
+                                } else if eventItems == nil {
+                                    Text("イベントを読み込めませんでした")
+                                } else {
+                                    EventsSection(
+                                        filteredEvents: filteredEvents,
+                                        selectedEventUrl: $selectedEventUrl
+                                    )
+                                }
+                            }
+                            .padding(.top, 8)
+                        }
+
+                        BottomFilterMenu(accessibilityName: "イベントの絞り込み",
+                                         options: EventFilter.allCases, selection: $eventFilter,
+                                         title: \.rawValue)
                     }
                     .tag(HomeTab.events)
 
@@ -153,6 +177,7 @@ struct HomeView: View {
                         NewsView()
                             .padding(.top, 8)
                     }
+                    .contentMargins(.bottom, 32, for: .scrollContent)
                     .tag(HomeTab.news)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))

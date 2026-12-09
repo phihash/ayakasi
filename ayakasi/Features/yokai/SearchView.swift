@@ -43,14 +43,22 @@ struct SearchView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
+            VStack(spacing: 0) {
+                ScrollView {
+                    if trimmedSearchText.isEmpty {
+                        catalog
+                    } else {
+                        results
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
+
                 if trimmedSearchText.isEmpty {
-                    catalog
-                } else {
-                    results
+                    BottomFilterMenu(accessibilityName: "図鑑の絞り込み",
+                                     options: availableCategories, selection: $selectedCategory,
+                                     title: { $0 })
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
             .background(Color.appBackground)
             .settingsNavigation(from: .catalog)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
@@ -80,18 +88,8 @@ struct SearchView: View {
 
     private var catalog: some View {
         VStack(spacing: 12) {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    categoryMenu
-                    Spacer()
-                    commentsLink
-                }
-                VStack(alignment: .leading) {
-                    categoryMenu
-                    commentsLink
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            commentsLink
+                .frame(maxWidth: .infinity, alignment: .trailing)
 
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(filteredYokai, id: \.id) { yokai in
@@ -103,24 +101,6 @@ struct SearchView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 16)
-    }
-
-    private var categoryMenu: some View {
-        Menu {
-            Picker("カテゴリ", selection: $selectedCategory) {
-                ForEach(availableCategories, id: \.self) { Text($0).tag($0) }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(selectedCategory).appFont(.subheadline, weight: .semibold)
-                Image(systemName: "chevron.down").appFont(.caption2)
-            }
-            .foregroundStyle(Color.appTextPrimary)
-            .frame(minHeight: 44)
-        }
-        .accessibilityLabel("カテゴリ")
-        .accessibilityValue(selectedCategory)
     }
 
     private var commentsLink: some View {

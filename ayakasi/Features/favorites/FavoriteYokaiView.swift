@@ -41,6 +41,29 @@ struct FavoriteYokaiView: View {
 
     private var emptyState: some View {
         VStack(spacing: 28) {
+            if !recommended.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("人気の妖怪")
+                        .appFont(.footnote, weight: .semibold)
+                        .foregroundStyle(Color.appTextSecondary)
+                        .padding(.horizontal, 16)
+
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 12) {
+                            ForEach(recommended) { yokai in
+                                NeoCardItem(item: yokai) {
+                                    selectedYokai = yokai
+                                }
+                                .frame(width: 160)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    .contentMargins(.horizontal, 16, for: .scrollContent)
+                    .scrollIndicators(.hidden)
+                }
+            }
+
             VStack(spacing: 12) {
                 WaitingKozou()
                     .accessibilityHidden(true)
@@ -49,37 +72,19 @@ struct FavoriteYokaiView: View {
                     .appFont(.headline)
                     .foregroundStyle(Color.appTextPrimary)
 
-                Text("気になる妖怪を保存して、いつでも見返せます。\nまずは人気の妖怪からどうぞ。")
+                Text("妖怪カードのしおりを押すと、ここに保存されます。")
                     .appFont(.subheadline)
                     .foregroundStyle(Color.appTextSecondary)
-                    .multilineTextAlignment(.center)
 
                 Button("図鑑を開く", action: openCatalog)
                     .appFont(.subheadline, weight: .semibold)
                     .buttonStyle(.bordered)
             }
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(.top, 36)
             .padding(.horizontal, 24)
-
-            if !recommended.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("人気の妖怪")
-                        .appFont(.footnote, weight: .semibold)
-                        .foregroundStyle(Color.appTextSecondary)
-                        .padding(.horizontal, 16)
-
-                    LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(recommended, id: \.id) { ayakasi in
-                            NeoCardItem(item: ayakasi) {
-                                selectedYokai = ayakasi
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-            }
         }
+        .padding(.top, 20)
         .padding(.bottom, 24)
     }
 }

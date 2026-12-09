@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4F11EC407B08C2AA00000001 /* BottomFilterMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F11EC407B08C2AA00000002 /* BottomFilterMenu.swift */; };
 		4B2D3D74A96E4A5E8EEB1701 /* LegalDocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2D3D74A96E4A5E8EEB1702 /* LegalDocumentView.swift */; };
 		A905C42D2F0AD17F00587825 /* JapanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A905C42C2F0AD17F00587825 /* JapanView.swift */; };
 		A905C42F2F0C09FE00587825 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = A905C42E2F0C09FE00587825 /* Constants.swift */; };
@@ -65,6 +66,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		4F11EC407B08C2AA00000002 /* BottomFilterMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomFilterMenu.swift; sourceTree = "<group>"; };
 		4B2D3D74A96E4A5E8EEB1702 /* LegalDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocumentView.swift; sourceTree = "<group>"; };
 		A905C42C2F0AD17F00587825 /* JapanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JapanView.swift; sourceTree = "<group>"; };
 		A905C42E2F0C09FE00587825 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
@@ -287,6 +289,7 @@
 			isa = PBXGroup;
 			children = (
 				A9B08DB22EE72BC300592CB5 /* Cards */,
+				4F11EC407B08C2AA00000002 /* BottomFilterMenu.swift */,
 				A9B08DB32EE72BC300592CB5 /* ListItems */,
 			);
 			path = Components;
@@ -524,6 +527,7 @@
 				A93265962F365C8E00F1F72C /* NewsListItem.swift in Sources */,
 				A93265982F36615A00F1F72C /* EventListItem.swift in Sources */,
 				A93265902F34E28900F1F72C /* NeoCardItem.swift in Sources */,
+				4F11EC407B08C2AA00000001 /* BottomFilterMenu.swift in Sources */,
 				A9C0DE032F40000000F1F72C /* YokaiThumbnail.swift in Sources */,
 				A93714902F3F8BBC0056D6A3 /* SettingRowComponents.swift in Sources */,
 			);

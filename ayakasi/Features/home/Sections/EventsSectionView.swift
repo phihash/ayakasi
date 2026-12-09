@@ -6,7 +6,10 @@ struct EventsSection: View {
 
     var body: some View {
         if filteredEvents.isEmpty {
-            emptyState
+            Text("該当するイベントはありません")
+                .appFont(.subheadline)
+                .foregroundStyle(Color.appTextSecondary)
+                .frame(maxWidth: .infinity, minHeight: 160)
         } else {
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(filteredEvents.indices, id: \.self) { index in
@@ -24,19 +27,5 @@ struct EventsSection: View {
                 }
             }
         }
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "calendar.badge.exclamationmark")
-                .font(.system(size: 40))
-                .foregroundColor(.appTextSecondary)
-
-            Text("イベントを取得中です")
-                .appFont(.title3)
-                .fontWeight(.medium)
-                .foregroundColor(.appTextSecondary)
-        }
-        .frame(height: 160)
     }
 }
