@@ -13,6 +13,7 @@ private enum HomeTab: String, CaseIterable {
 private enum EventFilter: String, CaseIterable {
     case all = "すべて"
     case ongoing = "開催中だけ"
+    case endingSoon = "終了間近"
     case upcoming = "開催していない"
 }
 
@@ -89,11 +90,15 @@ struct HomeView: View {
         return true
     }
     
-    var filteredEvents: [EventItem] {
-        let shown = (eventItems ?? []).filter { ($0.isActive ?? false) && !$0.hasEnded }
-        let upcoming = shown.filter { !$0.hasStarted }
+    private func filteredEvents(on date: Date) -> [EventItem] {
+        let shown = (eventItems ?? []).filter { $0.isActive == true && ($0.daysUntilEnd(on: date) ?? 0) >= 0 }
+        if eventFilter == .endingSoon {
+            return shown.filter { $0.isEndingSoon(on: date) }
+                .sorted { ($0.endDate ?? .distantFuture) < ($1.endDate ?? .distantFuture) }
+        }
+        let upcoming = shown.filter { !$0.hasStarted(on: date) }
         if eventFilter == .upcoming { return upcoming }
-        let ongoing = shown.filter(\.hasStarted)
+        let ongoing = shown.filter { $0.hasStarted(on: date) }
         let ordered = ongoing.filter { $0.image != nil } + ongoing.filter { $0.image == nil }
         return eventFilter == .ongoing ? ordered : ordered + upcoming
     }
@@ -156,14 +161,15 @@ struct HomeView: View {
                             } else if eventItems == nil {
                                 Text("イベントを読み込めませんでした")
                             } else {
-                                EventsSection(
-                                    filteredEvents: filteredEvents,
-                                    selectedEventUrl: $selectedEventUrl
-                                )
+                                TimelineView(.periodic(from: EventItem.calendar.startOfDay(for: .now), by: 24 * 60 * 60)) { context in
+                                    EventsSection(filteredEvents: filteredEvents(on: context.date),
+                                                  date: context.date, selectedEventUrl: $selectedEventUrl)
+                                }
                             }
                         }
                         .padding(.top, 8)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
                         BottomFilterMenu(accessibilityName: "イベントの絞り込み",
                                          options: EventFilter.allCases, selection: $eventFilter,

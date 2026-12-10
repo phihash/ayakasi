@@ -119,9 +119,14 @@ struct SharePayload: Identifiable {
 
 struct ActivityView: UIViewControllerRepresentable {
     let activityItems: [Any]
+    var onCompleted: (UIActivity.ActivityType?) -> Void = { _ in }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        controller.completionWithItemsHandler = { activityType, completed, _, _ in
+            if completed { onCompleted(activityType) }
+        }
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}

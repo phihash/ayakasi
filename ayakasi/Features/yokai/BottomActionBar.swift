@@ -46,7 +46,9 @@ struct BottomActionBar: View {
             Text("コメントを投稿するには、設定画面からログインまたは新規登録してください。")
         }
         .sheet(item: $sharePayload) { payload in
-            ActivityView(activityItems: payload.items)
+            ActivityView(activityItems: payload.items) { activityType in
+                Analytics.trackShareCompleted(yokaiName: yokai.name, activityType: activityType?.rawValue)
+            }
                 .presentationDetents([.medium, .large])
         }
     }

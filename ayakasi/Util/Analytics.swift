@@ -104,9 +104,17 @@ enum Analytics {
         ])
     }
 
-    // シェア
+    // シェア(共有シートを開いた時点。誤タップやキャンセルも含むので、実際の共有は share_completed を見る)
     static func trackAppShared() {
         amplitude.track(eventType: "app_shared")
+    }
+
+    // app_shared を完了の意味に変えないのは、過去のデータと比べられなくなるため
+    static func trackShareCompleted(yokaiName: String, activityType: String?) {
+        amplitude.track(eventType: "share_completed", eventProperties: [
+            "yokai_name": yokaiName,
+            "activity_type": activityType ?? "unknown"
+        ])
     }
 
     // 「表示された」でなく「求めた」と名付けるのは、Appleが実際に出したかをアプリに教えないため
