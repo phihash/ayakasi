@@ -25,7 +25,7 @@ struct CommentListView: View {
 
 struct NeoDetail: View {
     let yokai : Ayakasi
-    var source: String = "unknown"
+    let source: String
     let screenWidth = UIScreen.main.bounds.width
     @State private var showFullScreenImage = false
     @State private var showAlert : Bool = false

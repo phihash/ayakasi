@@ -4,7 +4,7 @@ import Kingfisher
 /// ゆかりの地のカードに表示する妖怪のサムネイル。画像が無ければ「？」
 struct YokaiThumbnail: View {
     let yokai: Ayakasi?
-    var size: CGFloat = 88
+    let size: CGFloat
 
     var body: some View {
         ZStack {

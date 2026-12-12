@@ -48,7 +48,7 @@ class AuthService {
     
     /// Worker(D1)の本人確認つきAPI用。Firebase の ID トークンを Authorization に付けたリクエストを作る。
     /// forceRefresh: false でも期限が近ければ自動で更新されたトークンが返るので、ここで期限は気にしない
-    func authorizedRequest(_ url: URL, forceRefresh: Bool = false) async throws -> URLRequest {
+    func authorizedRequest(_ url: URL, forceRefresh: Bool) async throws -> URLRequest {
         guard let user = currentUser else {
             throw AuthError.noUser
         }
