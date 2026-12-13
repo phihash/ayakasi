@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C30A54010000000000000001 /* search-kozou.riv in Resources */ = {isa = PBXBuildFile; fileRef = C30A54010000000000000002 /* search-kozou.riv */; };
+		C30A54010000000000000003 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = C30A54010000000000000004 /* RiveRuntime */; };
 		4B2D3D74A96E4A5E8EEB1701 /* LegalDocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2D3D74A96E4A5E8EEB1702 /* LegalDocumentView.swift */; };
 		4F11EC407B08C2AA00000001 /* BottomFilterMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F11EC407B08C2AA00000002 /* BottomFilterMenu.swift */; };
 		A905C42D2F0AD17F00587825 /* JapanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A905C42C2F0AD17F00587825 /* JapanView.swift */; };
@@ -67,6 +69,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C30A54010000000000000002 /* search-kozou.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "search-kozou.riv"; sourceTree = "<group>"; };
 		4B2D3D74A96E4A5E8EEB1702 /* LegalDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocumentView.swift; sourceTree = "<group>"; };
 		4F11EC407B08C2AA00000002 /* BottomFilterMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomFilterMenu.swift; sourceTree = "<group>"; };
 		A905C42C2F0AD17F00587825 /* JapanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JapanView.swift; sourceTree = "<group>"; };
@@ -164,6 +167,7 @@
 				A9D23AE7300B0BAB00737A0D /* FirebaseMessaging in Frameworks */,
 				A9DBF6DD2E876D9600F5CDBF /* FirebaseCore in Frameworks */,
 				A99B6CAC2EC382D700D5D274 /* Kingfisher in Frameworks */,
+				C30A54010000000000000003 /* RiveRuntime in Frameworks */,
 				A9C60B1E2FE2CB0F003AC316 /* AmplitudeUnified in Frameworks */,
 				A9DBF6E22E87795A00F5CDBF /* FirebaseAuth in Frameworks */,
 				A937148D2F3CADA20056D6A3 /* FirebaseCrashlytics in Frameworks */,
@@ -267,6 +271,7 @@
 				A9B08DAB2EE72BC300592CB5 /* NeoDetail.swift */,
 				C30CDA020000000000000002 /* CatalogView.swift */,
 				A9B08DAC2EE72BC300592CB5 /* SearchView.swift */,
+				C30A54010000000000000002 /* search-kozou.riv */,
 			);
 			path = yokai;
 			sourceTree = "<group>";
@@ -397,6 +402,7 @@
 				A9DBF6DC2E876D9600F5CDBF /* FirebaseCore */,
 				A9DBF6E12E87795A00F5CDBF /* FirebaseAuth */,
 				A99B6CAB2EC382D700D5D274 /* Kingfisher */,
+				C30A54010000000000000004 /* RiveRuntime */,
 				A937148A2F3CADA20056D6A3 /* FirebaseAnalytics */,
 				A937148C2F3CADA20056D6A3 /* FirebaseCrashlytics */,
 				A9C60B1D2FE2CB0F003AC316 /* AmplitudeUnified */,
@@ -432,6 +438,7 @@
 			packageReferences = (
 				A9DBF6DB2E876D9600F5CDBF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				A99B6CAA2EC382D700D5D274 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				C30A54010000000000000005 /* XCRemoteSwiftPackageReference "rive-ios" */,
 				A9C60B1C2FE2CB0F003AC316 /* XCRemoteSwiftPackageReference "AmplitudeUnified-Swift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -453,6 +460,7 @@
 				A9B08DFC2EE72BC300592CB5 /* GoogleService-Info.plist in Resources */,
 				B10000010000000000000003 /* PrivacyInfo.xcprivacy in Resources */,
 				EC011C0A0000000000000001 /* kozou-blink.gif in Resources */,
+				C30A54010000000000000001 /* search-kozou.riv in Resources */,
 				A9B08DFE2EE72BC300592CB5 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -774,6 +782,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		C30A54010000000000000005 /* XCRemoteSwiftPackageReference "rive-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rive-app/rive-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 6.30.1;
+			};
+		};
 		A99B6CAA2EC382D700D5D274 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
@@ -801,6 +817,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		C30A54010000000000000004 /* RiveRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C30A54010000000000000005 /* XCRemoteSwiftPackageReference "rive-ios" */;
+			productName = RiveRuntime;
+		};
 		A937148A2F3CADA20056D6A3 /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A9DBF6DB2E876D9600F5CDBF /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

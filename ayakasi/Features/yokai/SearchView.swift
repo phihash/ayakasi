@@ -1,9 +1,11 @@
 import SwiftUI
+import RiveRuntime
 
 struct SearchView: View {
     @State private var path = NavigationPath()
     @State private var searchText = ""
     @State private var lastTrackedKeyword = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var trimmedSearchText: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -22,13 +24,24 @@ struct SearchView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 if trimmedSearchText.isEmpty {
-                    Text("妖怪の名前や、ゆかりの地の都道府県で探せます")
-                        .appFont(.subheadline)
-                        .foregroundStyle(Color.appTextSecondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 32)
-                        .padding(.horizontal, 24)
+                    VStack(spacing: 12) {
+                        AsyncRiveUIViewRepresentable {
+                            let worker = try await Worker()
+                            let file = try await RiveRuntime.File(source: .local("search-kozou", .main), worker: worker)
+                            return try await Rive(file: file)
+                        }
+                            .paused(reduceMotion)
+                            .frame(width: 144, height: 116)
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
+                        Text("妖怪の名前や、ゆかりの地の都道府県で探せます")
+                            .appFont(.subheadline)
+                            .foregroundStyle(Color.appTextSecondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 32)
+                    .padding(.horizontal, 24)
                 } else {
                     results
                 }
