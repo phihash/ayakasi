@@ -4,9 +4,9 @@ struct Container: View {
     private enum Tab: String {
         case catalog = "図鑑"
         case spots = "スポット"
+        case search = "検索"
         case events = "イベント"
         case bookmarks = "ブックマーク"
-        case search = "検索"
     }
 
     @State private var selection: Tab = .catalog
@@ -60,6 +60,12 @@ struct Container: View {
                     Label { Text(Tab.spots.rawValue) } icon: { Image("footprint").renderingMode(.template) }
                 }
 
+                SwiftUI.Tab(value: Tab.search) {
+                    SearchView()
+                } label: {
+                    Label { Text(Tab.search.rawValue) } icon: { Image("search").renderingMode(.template) }
+                }
+
                 SwiftUI.Tab(value: Tab.events) {
                     HomeView()
                 } label: {
@@ -75,13 +81,6 @@ struct Container: View {
                     }
                 } label: {
                     Label { Text(Tab.bookmarks.rawValue) } icon: { Image("tabBookmark").renderingMode(.template) }
-                }
-
-                // role: .search にするのは、iOS 26 で検索タブが右端に離れた定位置に置かれるため
-                SwiftUI.Tab(value: Tab.search, role: .search) {
-                    SearchView()
-                } label: {
-                    Label { Text(Tab.search.rawValue) } icon: { Image("search").renderingMode(.template) }
                 }
             }
             .tint(.appSecondary)
