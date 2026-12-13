@@ -4,6 +4,7 @@ import UIKit
 
 enum SettingsOrigin: String {
     case catalog = "図鑑"
+    case search = "検索"
     case events = "イベント・ニュース"
     case bookmarks = "ブックマーク"
 }
@@ -299,7 +300,7 @@ struct SettingView: View {
         .alert("アカウントを削除しますか？", isPresented: $showDeleteAccountAlert) {
             SecureField("パスワード", text: $deletePassword)
             Button("キャンセル", role: .cancel) { deletePassword = "" }
-            Button("削除", role: .destructive) {
+            Button("アカウントを削除", role: .destructive) {
                 Task {
                     let deleted = await authVM.deleteAccount(password: deletePassword)
                     deletePassword = ""
@@ -320,7 +321,7 @@ struct SettingView: View {
         }
         .alert("キャッシュを削除しますか？", isPresented: $showClearCacheAlert) {
             Button("キャンセル", role: .cancel) {}
-            Button("削除", role: .destructive) {
+            Button("キャッシュを削除", role: .destructive) {
                 KingfisherManager.shared.cache.clearMemoryCache()
                 KingfisherManager.shared.cache.clearDiskCache()
             }

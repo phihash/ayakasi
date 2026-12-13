@@ -1,28 +1,9 @@
 import SwiftUI
 
-enum CatalogRoute: Hashable {
-    case comments
-    case detail(Ayakasi, source: String)
-}
-
 struct SearchView: View {
-    @Binding var path: NavigationPath
+    @State private var path = NavigationPath()
     @State private var searchText = ""
     @State private var lastTrackedKeyword = ""
-    @State private var selectedCategory = "すべて"
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    private var columns: [GridItem] { NeoCardItem.gridColumns(sizeClass) }
-
-    private var availableCategories: [String] {
-        ["すべて"] + YokaiCategories.searchCategories
-    }
-
-    private var filteredYokai: [Ayakasi] {
-        if selectedCategory == "すべて" {
-            return ayakasis
-        }
-        return ayakasis.filter { $0.categories.contains(selectedCategory) }
-    }
 
     private var trimmedSearchText: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -41,21 +22,20 @@ struct SearchView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 if trimmedSearchText.isEmpty {
-                    catalog
+                    Text("妖怪の名前や、ゆかりの地の都道府県で探せます")
+                        .appFont(.subheadline)
+                        .foregroundStyle(Color.appTextSecondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 32)
+                        .padding(.horizontal, 24)
                 } else {
                     results
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
-                if trimmedSearchText.isEmpty {
-                    BottomFilterMenu(accessibilityName: "図鑑の絞り込み",
-                                     options: availableCategories, selection: $selectedCategory,
-                                     title: { $0 })
-                }
-            }
             .background(Color.appBackground)
-            .settingsNavigation(from: .catalog)
+            .settingsNavigation(from: .search)
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "妖怪名・地域で検索")
             .onSubmit(of: .search) { trackSearchIfNeeded(trimmedSearchText) }
@@ -67,41 +47,10 @@ struct SearchView: View {
                 }
             }
             .navigationDestination(for: CatalogRoute.self) { route in
-                switch route {
-                case .comments:
-                    CommunityView()
-                        .onAppear { Analytics.trackScreenView(screenName: "コメント") }
-                case .detail(let yokai, let source):
+                if case .detail(let yokai, let source) = route {
                     NeoDetail(yokai: yokai, source: source)
                 }
             }
-        }
-        .onChange(of: selectedCategory) { _, category in
-            Analytics.trackCategorySelected(category: category)
-        }
-    }
-
-    private var catalog: some View {
-        VStack(spacing: 12) {
-            commentsLink
-                .frame(maxWidth: .infinity, alignment: .trailing)
-
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(filteredYokai, id: \.id) { yokai in
-                    NeoCardItem(item: yokai) {
-                        path.append(CatalogRoute.detail(yokai, source: "category"))
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-    }
-
-    private var commentsLink: some View {
-        NavigationLink(value: CatalogRoute.comments) {
-            Text("最近のコメント")
-                .appFont(.subheadline)
-                .frame(minHeight: 44)
         }
     }
 

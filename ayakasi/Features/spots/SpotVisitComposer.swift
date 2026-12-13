@@ -151,7 +151,7 @@ private struct SpotVisitComposer: View {
                 if posting {
                     ProgressView().frame(width: 44, height: 44).accessibilityLabel("送信中")
                 } else {
-                    Button("送信", action: send)
+                    Button("投稿する", action: send)
                         .appFont(.headline).frame(minWidth: 44, minHeight: 44)
                         .disabled(!canSend)
                 }

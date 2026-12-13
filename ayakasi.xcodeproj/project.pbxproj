@@ -62,6 +62,7 @@
 		C3000001000000000000000B /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001000000000000000A /* CommunityView.swift */; };
 		C3000001000000000000000D /* ImageBenchmarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001000000000000000C /* ImageBenchmarkView.swift */; };
 		C30CDA010000000000000001 /* CommentCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30CDA010000000000000002 /* CommentCard.swift */; };
+		C30CDA020000000000000001 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30CDA020000000000000002 /* CatalogView.swift */; };
 		EC011C0A0000000000000001 /* kozou-blink.gif in Resources */ = {isa = PBXBuildFile; fileRef = EC011C0A0000000000000002 /* kozou-blink.gif */; };
 /* End PBXBuildFile section */
 
@@ -90,6 +91,7 @@
 		A9B08DA92EE72BC300592CB5 /* BottomActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomActionBar.swift; sourceTree = "<group>"; };
 		A9B08DAA2EE72BC300592CB5 /* FullScreenImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullScreenImage.swift; sourceTree = "<group>"; };
 		A9B08DAB2EE72BC300592CB5 /* NeoDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeoDetail.swift; sourceTree = "<group>"; };
+		C30CDA020000000000000002 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
 		A9B08DAC2EE72BC300592CB5 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		A9B08DBF2EE72BC300592CB5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A9B08DC02EE72BC300592CB5 /* ayakasi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ayakasi.entitlements; sourceTree = "<group>"; };
@@ -263,6 +265,7 @@
 				B10000010000000000000001 /* YokaiShareCard.swift */,
 				A9B08DAA2EE72BC300592CB5 /* FullScreenImage.swift */,
 				A9B08DAB2EE72BC300592CB5 /* NeoDetail.swift */,
+				C30CDA020000000000000002 /* CatalogView.swift */,
 				A9B08DAC2EE72BC300592CB5 /* SearchView.swift */,
 			);
 			path = yokai;
@@ -519,6 +522,7 @@
 				C1A0A0010000000000000001 /* AVIFWarmup.swift in Sources */,
 				C1A0A0010000000000000003 /* AppFont.swift in Sources */,
 				C1A0A0170000000000000003 /* AppToast.swift in Sources */,
+				C30CDA020000000000000001 /* CatalogView.swift in Sources */,
 				A9B08DE72EE72BC300592CB5 /* SearchView.swift in Sources */,
 				A9B08DE82EE72BC300592CB5 /* ayakasiApp.swift in Sources */,
 				A9B08DE92EE72BC300592CB5 /* Container.swift in Sources */,

@@ -6,6 +6,7 @@ struct Container: View {
         case spots = "スポット"
         case events = "イベント"
         case bookmarks = "ブックマーク"
+        case search = "検索"
     }
 
     @State private var selection: Tab = .catalog
@@ -47,39 +48,41 @@ struct Container: View {
     private var mainTab: some View {
         ZStack{
             TabView(selection: $selection) {
-
-                SearchView(path: $catalogPath)
-                    .tabItem {
-                        Image("search").renderingMode(.template)
-                        Text(Tab.catalog.rawValue)
-                    }
-                    .tag(Tab.catalog)
-
-                JapanView()
-                    .tabItem {
-                        Image("footprint").renderingMode(.template)
-                        Text(Tab.spots.rawValue)
-                    }
-                    .tag(Tab.spots)
-
-                HomeView()
-                    .tabItem {
-                        Image("event1").renderingMode(.template)
-                        Text(Tab.events.rawValue)
-                    }
-                    .tag(Tab.events)
-
-                NavigationStack {
-                    FavoriteYokaiView {
-                        catalogPath = NavigationPath()
-                        selection = .catalog
-                    }
+                SwiftUI.Tab(value: Tab.catalog) {
+                    CatalogView(path: $catalogPath)
+                } label: {
+                    Label { Text(Tab.catalog.rawValue) } icon: { Image("tabCatalog").renderingMode(.template) }
                 }
-                .tabItem {
-                    Image("tabBookmark").renderingMode(.template)
-                    Text(Tab.bookmarks.rawValue)
+
+                SwiftUI.Tab(value: Tab.spots) {
+                    JapanView()
+                } label: {
+                    Label { Text(Tab.spots.rawValue) } icon: { Image("footprint").renderingMode(.template) }
                 }
-                .tag(Tab.bookmarks)
+
+                SwiftUI.Tab(value: Tab.events) {
+                    HomeView()
+                } label: {
+                    Label { Text(Tab.events.rawValue) } icon: { Image("event1").renderingMode(.template) }
+                }
+
+                SwiftUI.Tab(value: Tab.bookmarks) {
+                    NavigationStack {
+                        FavoriteYokaiView {
+                            catalogPath = NavigationPath()
+                            selection = .catalog
+                        }
+                    }
+                } label: {
+                    Label { Text(Tab.bookmarks.rawValue) } icon: { Image("tabBookmark").renderingMode(.template) }
+                }
+
+                // role: .search にするのは、iOS 26 で検索タブが右端に離れた定位置に置かれるため
+                SwiftUI.Tab(value: Tab.search, role: .search) {
+                    SearchView()
+                } label: {
+                    Label { Text(Tab.search.rawValue) } icon: { Image("search").renderingMode(.template) }
+                }
             }
             .tint(.appSecondary)
             .onChange(of: router.pendingYokaiId, initial: true) { _, id in
