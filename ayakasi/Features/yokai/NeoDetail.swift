@@ -26,7 +26,6 @@ struct CommentListView: View {
 struct NeoDetail: View {
     let yokai : Ayakasi
     let source: String
-    let screenWidth = UIScreen.main.bounds.width
     @State private var showFullScreenImage = false
     @State private var showAlert : Bool = false
     @State private var alertMessage : String = ""
@@ -113,7 +112,8 @@ struct NeoDetail: View {
                         .appFont(.subheadline)
                 }
                 .foregroundColor(.appTextSecondary)
-                .frame(width: screenWidth, height: screenWidth * 0.75)
+                .frame(maxWidth: .infinity)
+                .aspectRatio(4 / 3, contentMode: .fit)
                 .background(Color.gray.opacity(0.12))
             } else if let url = URL(string: yokai.imageName), url.scheme?.hasPrefix("http") == true{
                 KFImage(url)
@@ -299,7 +299,7 @@ struct NeoDetail: View {
                                         HStack(alignment: .top, spacing: 12) {
                                             ForEach(relatedSpots) { spot in
                                                 spotCard(spot)
-                                                    .frame(width: screenWidth * 0.75)
+                                                    .containerRelativeFrame(.horizontal) { width, _ in width * 0.75 }
                                             }
                                         }
                                         .padding(.horizontal, 24)
