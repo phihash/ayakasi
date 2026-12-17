@@ -11,12 +11,19 @@ struct SearchView: View {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    // localizedCaseInsensitiveContains はひらがなとカタカナを区別するため、「イッタンモメン」が「いったんもめん」に当たらない
+    private func foldKana(_ text: String) -> String {
+        text.applyingTransform(.hiraganaToKatakana, reverse: false) ?? text
+    }
+
     private func searchResults(for keyword: String) -> [Ayakasi] {
-        ayakasis.filter { ayakasi in
-            ayakasi.name.localizedCaseInsensitiveContains(keyword) ||
-            ayakasi.categories.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) ||
-            (ayakasi.relatedSpots?.contains(where: { $0.prefecture.localizedCaseInsensitiveContains(keyword) }) ?? false) ||
-            (ayakasi.searchKeywords?.contains(where: { $0.localizedCaseInsensitiveContains(keyword) }) ?? false)
+        let keyword = foldKana(keyword)
+        let hit: (String) -> Bool = { foldKana($0).localizedCaseInsensitiveContains(keyword) }
+        return ayakasis.filter { ayakasi in
+            hit(ayakasi.name) ||
+            ayakasi.categories.contains(where: hit) ||
+            (ayakasi.relatedSpots?.contains(where: { hit($0.prefecture) }) ?? false) ||
+            (ayakasi.searchKeywords?.contains(where: hit) ?? false)
         }
     }
 
